@@ -1431,38 +1431,469 @@
     }
     .form-error.show { display: block; }
 
-    .resolved-log-list {
+    .resolved-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 0 2px 12px;
+      padding: 8px 10px;
+      border-radius: var(--r-card-in);
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+    }
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .filter-pill:hover { color: var(--text); border-color: rgb(0 0 0 / 0.22); }
+    [data-theme="dark"] .filter-pill:hover { border-color: rgb(255 255 255 / 0.25); }
+    .filter-pill.active {
+      background: var(--ftu-red);
+      color: #FFFFFF;
+      border-color: var(--ftu-red);
+    }
+    .filter-select {
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+    .resolved-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 12px;
+    }
+    .resolved-card {
+      background: linear-gradient(180deg in oklch, rgb(22 163 74 / 0.055) 0%, var(--surface) 48%);
+      border: 1px solid var(--border);
+      border-radius: var(--r-card-in);
+      padding: 14px 15px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 11px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
     }
-    .resolved-log-item {
-      padding: 11px 13px;
-      border-radius: 11px;
-      background: linear-gradient(180deg in oklch, rgb(22 163 74 / 0.05) 0%, var(--surface-2) 60%);
+    [data-theme="dark"] .resolved-card {
+      background: linear-gradient(180deg in oklch, rgb(74 222 128 / 0.07) 0%, var(--surface-2) 52%);
+    }
+    .resolved-card:hover {
+      border-color: rgb(22 163 74 / 0.36);
+      transform: translateY(-1px);
+    }
+    .resolved-date-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--ok-bg);
+      color: var(--ok);
+      font-variant-numeric: tabular-nums;
+    }
+    .resolved-empty {
+      padding: 18px;
+      border-radius: var(--r-card-in);
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .clicky-btn.undo {
+      background: transparent;
+      color: var(--warn);
+      border: 1px solid rgb(217 119 6 / 0.34);
+      box-shadow: none;
+    }
+    .clicky-btn.undo:hover {
+      background: var(--warn-bg);
+      transform: none;
+    }
+    .clicky-btn.undo:active { transform: scale(0.97); }
+
+    /* BEFORE / AFTER DATABASE DIFF MODAL */
+    .modal-box.wide { max-width: 920px; }
+    .diff-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      font-size: 12.5px;
+    }
+    .diff-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .diff-panel {
+      border-radius: 12px;
       border: 1px solid var(--border);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    [data-theme="dark"] .diff-panel { background: var(--surface-2); }
+    .diff-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .diff-panel-head.before {
+      background: oklch(0.96 0.025 24);
+      color: var(--danger);
+    }
+    .diff-panel-head.after {
+      background: oklch(0.96 0.030 148);
+      color: var(--ok);
+    }
+    [data-theme="dark"] .diff-panel-head.before { background: oklch(0.24 0.045 24); }
+    [data-theme="dark"] .diff-panel-head.after { background: oklch(0.24 0.045 148); }
+    .diff-table {
+      width: 100%;
+      border-collapse: collapse;
       font-size: 12px;
     }
-    .resolved-dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--ok);
-      margin-right: 7px;
-      vertical-align: middle;
+    .diff-table th, .diff-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-family: Consolas, "Be Vietnam Pro", monospace;
     }
-    .resolved-log-sql {
-      margin-top: 5px;
-      font-family: Consolas, monospace;
-      font-size: 11px;
-      color: var(--muted);
+    .diff-table th {
+      font-size: 10.5px;
+      text-transform: none;
+      letter-spacing: 0;
+      background: var(--surface-2);
+    }
+    [data-theme="dark"] .diff-table th { background: var(--surface-3); }
+    .diff-table tr:last-child td { border-bottom: none; }
+    .diff-cell-before {
+      background: oklch(0.93 0.055 24) !important;
+      color: oklch(0.42 0.17 24) !important;
+      font-weight: 800 !important;
+      box-shadow: inset 0 0 0 1.5px rgb(220 38 38 / 0.35);
+    }
+    .diff-cell-after {
+      background: oklch(0.93 0.060 148) !important;
+      color: oklch(0.36 0.14 148) !important;
+      font-weight: 800 !important;
+      box-shadow: inset 0 0 0 1.5px rgb(22 163 74 / 0.38);
+    }
+    [data-theme="dark"] .diff-cell-before {
+      background: oklch(0.30 0.075 24) !important;
+      color: oklch(0.86 0.14 24) !important;
+      box-shadow: inset 0 0 0 1.5px rgb(248 113 113 / 0.42);
+    }
+    [data-theme="dark"] .diff-cell-after {
+      background: oklch(0.30 0.075 148) !important;
+      color: oklch(0.86 0.14 148) !important;
+      box-shadow: inset 0 0 0 1.5px rgb(74 222 128 / 0.42);
+    }
+    .diff-change-summary {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .diff-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .diff-chip .old-v { color: var(--danger); text-decoration: line-through; opacity: 0.85; }
+    .diff-chip .new-v { color: var(--ok); font-weight: 800; }
+
+    /* MIXED FUNDING BUILDER (Add Project Modal) */
+    .mixed-funding-box {
+      grid-column: 1 / -1;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+    }
+    [data-theme="dark"] .mixed-funding-box { background: var(--surface-3); }
+    .mixed-funding-box.open { display: flex; }
+    .mixed-funding-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mixed-funding-head span { font-size: 12px; font-weight: 700; color: var(--text); }
+    .mixed-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1.1fr 1fr 82px 32px;
+      gap: 6px;
+      align-items: center;
+    }
+    .mixed-row .form-input, .mixed-row .form-select { padding: 6px 8px; font-size: 12px; border-radius: 8px; }
+    .mixed-del-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
       background: var(--surface);
-      padding: 5px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border-subtle);
-      word-break: break-word;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.14s, border-color 0.14s, background 0.14s;
     }
+    .mixed-del-btn:hover { color: var(--danger); border-color: rgb(220 38 38 / 0.32); background: var(--danger-bg); }
+    @media (max-width: 640px) {
+      .mixed-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    /* DISBURSEMENT GAUGE + IPHONE ALARM WHEEL PICKER */
+    .disburse-gauge-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    [data-theme="dark"] .disburse-gauge-card { background: var(--surface-3); }
+    .dg-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .dg-pct-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .dg-pct-big {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      transition: color 0.2s ease;
+    }
+    .dg-pct-big.ok { color: var(--ok); }
+    .dg-pct-big.over { color: var(--danger); }
+    .dg-pct-delta {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ok);
+      font-variant-numeric: tabular-nums;
+    }
+    .dg-pct-delta.over { color: var(--danger); }
+    .gauge-ruler-wrap { display: flex; flex-direction: column; gap: 5px; }
+    .gauge-track {
+      position: relative;
+      height: 16px;
+      border-radius: 99px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+    }
+    [data-theme="dark"] .gauge-track { background: var(--surface); }
+    .gauge-fill-base {
+      height: 100%;
+      background: linear-gradient(90deg in oklch, var(--ftu-red) 0%, var(--ftu-gold) 100%);
+      transition: width 0.22s cubic-bezier(.22,1,.36,1);
+    }
+    .gauge-fill-add {
+      height: 100%;
+      background: linear-gradient(90deg in oklch, oklch(0.62 0.16 150) 0%, oklch(0.54 0.15 156) 100%);
+      transition: width 0.14s cubic-bezier(.22,1,.36,1), background 0.18s ease;
+    }
+    .gauge-fill-add.over {
+      background: linear-gradient(90deg in oklch, oklch(0.60 0.20 26) 0%, oklch(0.50 0.21 22) 100%);
+    }
+    .gauge-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      padding: 0 2px;
+    }
+    .dg-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .dg-stat {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+    [data-theme="dark"] .dg-stat { background: var(--surface-2); }
+    .dg-stat small { display: block; font-size: 10.5px; font-weight: 600; color: var(--muted); }
+    .dg-stat strong { display: block; font-size: 13px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .dg-stat.add-hl strong { color: var(--ok); }
+    .dg-stat.over-hl strong { color: var(--danger); }
+
+    /* iPhone Cupertino Scroll Wheel */
+    .ios-picker-wrap {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px 14px;
+    }
+    [data-theme="dark"] .ios-picker-wrap { background: var(--surface-3); }
+    .ios-wheel-headers {
+      display: grid;
+      grid-template-columns: 1fr 22px 1fr;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .ios-wheel-stage {
+      position: relative;
+      height: 196px;
+      display: grid;
+      grid-template-columns: 1fr 22px 1fr;
+      align-items: center;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      user-select: none;
+    }
+    [data-theme="dark"] .ios-wheel-stage { background: oklch(0.18 0.015 260); }
+    .ios-wheel-band {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      top: 50%;
+      height: 44px;
+      transform: translateY(-50%);
+      border-radius: 10px;
+      background: color-mix(in oklch, var(--ftu-red) 7%, var(--surface-2));
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      pointer-events: none;
+      z-index: 1;
+    }
+    [data-theme="dark"] .ios-wheel-band {
+      background: rgb(255 255 255 / 0.07);
+    }
+    .ios-wheel-sep {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--muted);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .ios-drum {
+      position: relative;
+      z-index: 2;
+      height: 196px;
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      cursor: grab;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, black 24%, black 76%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, black 24%, black 76%, transparent 100%);
+      perspective: 520px;
+    }
+    .ios-drum::-webkit-scrollbar { display: none; }
+    .ios-drum.dragging { cursor: grabbing; scroll-snap-type: none; }
+    .ios-drum-pad { height: 76px; flex-shrink: 0; }
+    .ios-drum-item {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      scroll-snap-align: center;
+      font-size: 19px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      transition: color 0.1s ease, transform 0.1s ease, opacity 0.1s ease;
+      cursor: pointer;
+    }
+    .ios-drum-item span.u {
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.72;
+    }
+    .ios-drum-item.active {
+      color: var(--text);
+      font-weight: 800;
+      font-size: 21px;
+    }
+    .ios-quick-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      justify-content: center;
+    }
+    .ios-quick-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    }
+    .ios-quick-chip:hover { border-color: var(--ftu-red); background: var(--surface-hover); }
+    .ios-quick-chip:active { transform: scale(0.96); }
+    .ios-quick-chip.ok-chip { border-color: rgb(22 163 74 / 0.35); color: var(--ok); }
+    .ios-quick-chip.warn-chip { border-color: rgb(220 38 38 / 0.35); color: var(--danger); }
 
     /* GLOBAL FLOATING TOAST */
     .app-toast {
@@ -2045,7 +2476,10 @@
         <div class="card">
           <div class="card-head">
             <h2>Tỷ lệ giải ngân</h2>
-            <span class="tag">Theo từng dự án</span>
+            <button class="clicky-btn ok sm" onclick="openDisburseModal()">
+              <svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Cập nhật giải ngân
+            </button>
           </div>
           <div class="rings-row" id="ringsRow"></div>
         </div>
@@ -2101,20 +2535,40 @@
         <div class="alert-cards" id="alertCardsGrid"></div>
       </div>
 
+      <div class="card" id="resolvedSectionCard">
+        <div class="card-head">
+          <h2>Điểm nghẽn đã xử lý</h2>
+          <span class="tag" id="resolvedCountTag">0 mục</span>
+        </div>
+
+        <div class="resolved-toolbar">
+          <div class="filter-pills" id="resolvedTimePills">
+            <button class="filter-pill active" data-time="all" onclick="setResolvedTimeFilter('all', this)">Tất cả</button>
+            <button class="filter-pill" data-time="today" onclick="setResolvedTimeFilter('today', this)">Hôm nay</button>
+            <button class="filter-pill" data-time="7d" onclick="setResolvedTimeFilter('7d', this)">1 tuần</button>
+            <button class="filter-pill" data-time="30d" onclick="setResolvedTimeFilter('30d', this)">1 tháng</button>
+            <button class="filter-pill" data-time="90d" onclick="setResolvedTimeFilter('90d', this)">3 tháng</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <select id="resolvedTypeFilter" class="filter-select" onchange="setResolvedTypeFilter(this.value)" aria-label="Lọc theo loại điểm nghẽn">
+              <option value="all">Tất cả loại</option>
+              <option value="MỐC TRỄ HẠN">Mốc trễ hạn</option>
+              <option value="THẨM ĐỊNH BÊN NGOÀI">Thẩm định bên ngoài</option>
+              <option value="VẤN ĐỀ CHƯA XỬ LÝ">Vấn đề phát sinh</option>
+              <option value="QUY ĐỊNH PHÁP LÝ">Quy định pháp lý (Q12)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="resolved-cards" id="resolvedCardsGrid"></div>
+      </div>
+
       <div class="card">
         <div class="card-head">
           <h2>Tuân thủ quy định pháp lý (Q12)</h2>
           <span class="tag">v_regulation_audit</span>
         </div>
         <div class="table-wrap"><table id="tblRegAudit"></table></div>
-      </div>
-
-      <div class="card" id="resolvedLogCard" style="display:none;">
-        <div class="card-head">
-          <h2>Nhật ký vừa xử lý trong phiên</h2>
-          <span class="tag" id="resolvedCountTag">0 mục</span>
-        </div>
-        <div class="resolved-log-list" id="resolvedLogList"></div>
       </div>
     </section>
 
@@ -2263,6 +2717,7 @@
             <option value="SCHOOL">SCHOOL · Ngân sách trường</option>
             <option value="STATE">STATE · Ngân sách nhà nước</option>
             <option value="SPONSOR">SPONSOR · Tài trợ quốc tế / đối tác</option>
+            <option value="MIXED">MIXED · Kết hợp nhiều nguồn vốn</option>
           </select>
         </div>
         <div class="form-field" id="npSponsorWrap" style="display:none;">
@@ -2279,6 +2734,13 @@
               <option value="VND">VND</option>
             </select>
           </div>
+        </div>
+        <div class="mixed-funding-box" id="npMixedFundingWrap">
+          <div class="mixed-funding-head">
+            <span>Cơ cấu nguồn vốn kết hợp (ghi nhiều dòng vào bảng pm_project_funding)</span>
+            <button type="button" class="clicky-btn secondary sm" onclick="addMixedFundingRow()">+ Thêm nguồn vốn</button>
+          </div>
+          <div id="npMixedRows" style="display:flex;flex-direction:column;gap:7px;"></div>
         </div>
         <div class="form-field">
           <label for="npContractVal">Giá trị hợp đồng (VND, tùy chọn)</label>
@@ -2365,6 +2827,140 @@
         <button class="clicky-btn ok" onclick="submitSolveAlert()">
           <svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
           Xác nhận xử lý
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= VISUAL MODAL 3: SO SÁNH BẢNG TRƯỚC / SAU TRONG DATABASE ================= -->
+<div class="modal-overlay" id="diffModal" onclick="if(event.target === this) closeDiffModal()">
+  <div class="modal-box wide" role="dialog" aria-modal="true" aria-labelledby="diffModalTitle">
+    <div class="modal-head">
+      <h3 id="diffModalTitle">
+        <svg class="ico ico-bold" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+        Chi tiết thay đổi trong Database
+      </h3>
+      <button class="spotlight-close" style="position:static;" onclick="closeDiffModal()" title="Đóng (Esc)">
+        <svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body" id="diffModalBody"></div>
+
+    <div class="modal-foot">
+      <button class="clicky-btn undo sm" id="diffUndoBtn">
+        <svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></svg>
+        Hoàn tác (Undo)
+      </button>
+      <div style="display:flex;gap:8px;">
+        <button class="clicky-btn secondary sm" id="diffLocateBtn">Định vị trên bản đồ</button>
+        <button class="clicky-btn primary sm" onclick="closeDiffModal()">Đóng</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= VISUAL MODAL 4: CẬP NHẬT NGÂN SÁCH ĐÃ GIẢI NGÂN (IPHONE WHEEL) ================= -->
+<div class="modal-overlay" id="disburseModal" onclick="if(event.target === this) closeDisburseModal()">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="disburseModalTitle">
+    <div class="modal-head">
+      <h3 id="disburseModalTitle">
+        <svg class="ico ico-bold" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        Cập nhật ngân sách đã giải ngân
+      </h3>
+      <button class="spotlight-close" style="position:static;" onclick="closeDisburseModal()" title="Đóng (Esc)">
+        <svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="dgProjectSel">Dự án cần giải ngân</label>
+          <select id="dgProjectSel" class="form-select" onchange="onDisburseProjectChange()"></select>
+        </div>
+        <div class="form-field">
+          <label for="dgContractSel">Hợp đồng giải ngân</label>
+          <select id="dgContractSel" class="form-select" onchange="onDisburseContractChange()"></select>
+        </div>
+      </div>
+
+      <!-- LIVE ANIMATED PERCENTAGE RULER GAUGE -->
+      <div class="disburse-gauge-card">
+        <div class="dg-top">
+          <div class="dg-pct-wrap">
+            <span class="dg-pct-big" id="dgPctBig">0.0%</span>
+            <span class="dg-pct-delta" id="dgPctDelta"></span>
+          </div>
+          <span class="badge b-info" id="dgStatusPill">Đang chọn số tiền</span>
+        </div>
+
+        <div class="gauge-ruler-wrap">
+          <div class="gauge-track">
+            <div class="gauge-fill-base" id="dgBarBase" style="width:0%"></div>
+            <div class="gauge-fill-add" id="dgBarAdd" style="width:0%"></div>
+          </div>
+          <div class="gauge-ticks">
+            <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+          </div>
+        </div>
+
+        <div class="dg-stats">
+          <div class="dg-stat">
+            <small>Đã giải ngân trước đó</small>
+            <strong id="dgStatOld">0 đ</strong>
+          </div>
+          <div class="dg-stat add-hl" id="dgStatAddCard">
+            <small>Số tiền cộng thêm</small>
+            <strong id="dgStatAdd">+0 đ</strong>
+          </div>
+          <div class="dg-stat">
+            <small id="dgStatTotalLabel">Sau cập nhật / Hợp đồng</small>
+            <strong id="dgStatTotal">0 đ</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- IPHONE ALARM STYLE SCROLL-WHEEL PICKER -->
+      <div class="ios-picker-wrap">
+        <div class="ios-wheel-headers">
+          <span>Tỷ đồng</span>
+          <span></span>
+          <span>Triệu đồng (bước 10 tr)</span>
+        </div>
+        <div class="ios-wheel-stage">
+          <div class="ios-wheel-band"></div>
+          <div class="ios-drum" id="wheelBillion" aria-label="Chọn số tỷ đồng"></div>
+          <div class="ios-wheel-sep">+</div>
+          <div class="ios-drum" id="wheelMillion" aria-label="Chọn số triệu đồng"></div>
+        </div>
+        <div class="ios-quick-row">
+          <button type="button" class="ios-quick-chip" onclick="spinWheelToAmount(0)">0</button>
+          <button type="button" class="ios-quick-chip" onclick="spinWheelByDelta(50000000)">+50 tr</button>
+          <button type="button" class="ios-quick-chip" onclick="spinWheelByDelta(100000000)">+100 tr</button>
+          <button type="button" class="ios-quick-chip" onclick="spinWheelByDelta(500000000)">+500 tr</button>
+          <button type="button" class="ios-quick-chip" onclick="spinWheelByDelta(1000000000)">+1 tỷ</button>
+          <button type="button" class="ios-quick-chip ok-chip" onclick="spinWheelToRemaining()">Giải ngân đủ 100%</button>
+          <button type="button" class="ios-quick-chip warn-chip" onclick="spinWheelOverCap()">Thử vượt HĐ (BR-FIN-01)</button>
+        </div>
+      </div>
+
+      <button type="button" class="sql-preview-toggle" onclick="toggleSqlPreview('disburseSqlPreview')">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Xem lệnh SQL giải ngân (pm_payment)
+      </button>
+      <pre class="sql-preview-box" id="disburseSqlPreview"></pre>
+      <div class="form-error" id="disburseError"></div>
+    </div>
+
+    <div class="modal-foot">
+      <span class="form-hint">Cuộn hoặc kéo bánh xe để chỉnh số tiền · Tự kiểm tra Trigger <strong>BR-FIN-01</strong></span>
+      <div style="display:flex;gap:8px;">
+        <button class="clicky-btn secondary" onclick="closeDisburseModal()">Hủy</button>
+        <button class="clicky-btn ok" onclick="submitDisbursement()">
+          <svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Xác nhận giải ngân
         </button>
       </div>
     </div>
@@ -2493,13 +3089,59 @@
     } catch (_) {}
   }
 
+  // Authentic iPhone Alarm / Taptic Mechanical Wheel Tick (crisp, silky, never harsh)
+  let lastWheelTickAt = 0;
+  function playWheelTick() {
+    if (!asmrEnabled) return;
+    const now = performance.now();
+    if (now - lastWheelTickAt < 22) return;
+    lastWheelTickAt = now;
+    try {
+      ensureAudio();
+      const t = audioCtx.currentTime;
+      // Micro wooden/taptic snap impulse
+      const len = Math.floor(audioCtx.sampleRate * 0.006);
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.24));
+      }
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.value = 2150;
+      bp.Q.value = 2.4;
+      const g1 = audioCtx.createGain();
+      g1.gain.setValueAtTime(0.16, t);
+      g1.gain.exponentialRampToValueAtTime(0.001, t + 0.0065);
+      src.connect(bp);
+      bp.connect(g1);
+      g1.connect(audioCtx.destination);
+      src.start(t);
+
+      // Gentle resonant body tap
+      const osc = audioCtx.createOscillator();
+      const g2 = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(960, t);
+      osc.frequency.exponentialRampToValueAtTime(340, t + 0.011);
+      g2.gain.setValueAtTime(0.045, t);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.012);
+      osc.connect(g2);
+      g2.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.013);
+    } catch (_) {}
+  }
+
   document.addEventListener("pointerenter", (e) => {
-    if (e.target.closest && e.target.closest("button, .bldg-node, .kpi-card, .flow-node, .ring-card, .schema-item, .alert-card, label.clicky-btn")) {
+    if (e.target.closest && e.target.closest("button, .bldg-node, .kpi-card, .flow-node, .ring-card, .schema-item, .alert-card, .resolved-card, label.clicky-btn")) {
       playHoverTick();
     }
   }, true);
   document.addEventListener("pointerdown", (e) => {
-    if (e.target.closest && e.target.closest("button, .bldg-node, .kpi-card, .flow-node, .ring-card, .schema-item, .alert-card, .clickable-row, label.clicky-btn, .switch")) {
+    if (e.target.closest && e.target.closest("button, .bldg-node, .kpi-card, .flow-node, .ring-card, .schema-item, .alert-card, .resolved-card, .clickable-row, label.clicky-btn, .switch")) {
       playClickThock();
     }
   }, true);
@@ -2703,8 +3345,105 @@
   let activeSpotlightProj = null;
   let lastQueryResult = null;
   let resolvedLog = [];
+  let resolvedHistory = [];
+  let resolvedTimeFilter = "all";
+  let resolvedTypeFilter = "all";
   let activeSolveTarget = null;
   let toastTimer = null;
+
+  const FALLBACK_RESOLVED_HISTORY = [
+    {
+      id: "hist_ms_4",
+      kind: "MỐC TRỄ HẠN",
+      projectCode: "DA-2026-003",
+      title: "Cấu hình kênh thuê riêng",
+      party: "Phòng QLDA / Nhà thầu",
+      solvedDate: "2026-12-01",
+      note: "Đã hoàn tất kết nối kênh trong nước & quốc tế (trễ 1 ngày so với kế hoạch).",
+      triggerNote: null,
+      tableName: "pm_milestone",
+      beforeRow: { milestone_id: 4, project_id: 3, milestone_name: "Cấu hình kênh thuê riêng", plan_end: "2026-11-30", actual_start: "2026-10-20", actual_end: null },
+      afterRow:  { milestone_id: 4, project_id: 3, milestone_name: "Cấu hình kênh thuê riêng", plan_end: "2026-11-30", actual_start: "2026-10-20", actual_end: "2026-12-01" },
+      changedCols: ["actual_end"],
+      extraInsert: null,
+      sql: "UPDATE pm_milestone SET actual_end = '2026-12-01' WHERE milestone_id = 4;",
+      undoSql: "UPDATE pm_milestone SET actual_end = NULL WHERE milestone_id = 4;",
+      undoOffline: { type: "bottleneck", row: { "Loại điểm nghẽn": "MỐC TRỄ HẠN", "Mã dự án": "DA-2026-003", "Chi tiết điểm nghẽn": "Cấu hình kênh thuê riêng", "Bên liên quan": "Phòng QLDA / Nhà thầu", "Mốc thời gian": "2026-11-30", "Số ngày trễ / chờ": 27 } }
+    },
+    {
+      id: "hist_iss_2",
+      kind: "VẤN ĐỀ CHƯA XỬ LÝ",
+      projectCode: "DA-2026-003",
+      title: "Kênh quốc tế chậm kích hoạt",
+      party: "Nội bộ FTU",
+      solvedDate: "2026-11-25",
+      note: "Nhà cung cấp đã kích hoạt kênh quốc tế",
+      triggerNote: "Trigger trg_issue_sync tự đồng bộ status → RESOLVED",
+      tableName: "pm_project_issue",
+      beforeRow: { issue_id: 2, project_id: 3, content: "Kênh quốc tế chậm kích hoạt", raised_at: "2026-11-02", status: "OPEN" },
+      afterRow:  { issue_id: 2, project_id: 3, content: "Kênh quốc tế chậm kích hoạt", raised_at: "2026-11-02", status: "RESOLVED" },
+      changedCols: ["status"],
+      extraInsert: { tableName: "pm_issue_update", row: { issue_update_id: 2, issue_id: 2, updated_at: "2026-11-25", action: "Nhà cung cấp đã kích hoạt kênh quốc tế", status_after: "RESOLVED" } },
+      sql: "INSERT INTO pm_issue_update VALUES (2, 2, '2026-11-25', 4, 'Nhà cung cấp đã kích hoạt kênh quốc tế', 'RESOLVED');",
+      undoSql: "BEGIN TRANSACTION; DELETE FROM pm_issue_update WHERE issue_update_id = 2; UPDATE pm_project_issue SET status = 'OPEN' WHERE issue_id = 2; COMMIT;",
+      undoOffline: { type: "bottleneck", row: { "Loại điểm nghẽn": "VẤN ĐỀ CHƯA XỬ LÝ", "Mã dự án": "DA-2026-003", "Chi tiết điểm nghẽn": "Kênh quốc tế chậm kích hoạt [OPEN]", "Bên liên quan": "Nội bộ FTU", "Mốc thời gian": "2026-11-02", "Số ngày trễ / chờ": 55 } }
+    },
+    {
+      id: "hist_iss_4",
+      kind: "VẤN ĐỀ CHƯA XỬ LÝ",
+      projectCode: "DA-2026-001",
+      title: "Quy định thanh toán thay đổi",
+      party: "Nội bộ FTU",
+      solvedDate: "2026-10-12",
+      note: "Đã cập nhật hồ sơ theo quy định mới",
+      triggerNote: "Trigger trg_issue_sync tự đồng bộ status → RESOLVED",
+      tableName: "pm_project_issue",
+      beforeRow: { issue_id: 4, project_id: 1, content: "Quy định thanh toán thay đổi", raised_at: "2026-10-05", status: "OPEN" },
+      afterRow:  { issue_id: 4, project_id: 1, content: "Quy định thanh toán thay đổi", raised_at: "2026-10-05", status: "RESOLVED" },
+      changedCols: ["status"],
+      extraInsert: { tableName: "pm_issue_update", row: { issue_update_id: 3, issue_id: 4, updated_at: "2026-10-12", action: "Đã cập nhật hồ sơ theo quy định mới", status_after: "RESOLVED" } },
+      sql: "INSERT INTO pm_issue_update VALUES (3, 4, '2026-10-12', 1, 'Đã cập nhật hồ sơ theo quy định mới', 'RESOLVED');",
+      undoSql: "BEGIN TRANSACTION; DELETE FROM pm_issue_update WHERE issue_update_id = 3; UPDATE pm_project_issue SET status = 'OPEN' WHERE issue_id = 4; COMMIT;",
+      undoOffline: { type: "bottleneck", row: { "Loại điểm nghẽn": "VẤN ĐỀ CHƯA XỬ LÝ", "Mã dự án": "DA-2026-001", "Chi tiết điểm nghẽn": "Quy định thanh toán thay đổi [OPEN]", "Bên liên quan": "Nội bộ FTU", "Mốc thời gian": "2026-10-05", "Số ngày trễ / chờ": 83 } }
+    },
+    {
+      id: "hist_iss_1",
+      kind: "VẤN ĐỀ CHƯA XỬ LÝ",
+      projectCode: "DA-2026-001",
+      title: "Chậm chuyển dữ liệu",
+      party: "Nội bộ FTU",
+      solvedDate: "2026-09-20",
+      note: "Đã chuyển xong",
+      triggerNote: "Trigger trg_issue_sync tự đồng bộ status → RESOLVED",
+      tableName: "pm_project_issue",
+      beforeRow: { issue_id: 1, project_id: 1, content: "Chậm chuyển dữ liệu", raised_at: "2026-09-05", status: "OPEN" },
+      afterRow:  { issue_id: 1, project_id: 1, content: "Chậm chuyển dữ liệu", raised_at: "2026-09-05", status: "RESOLVED" },
+      changedCols: ["status"],
+      extraInsert: { tableName: "pm_issue_update", row: { issue_update_id: 1, issue_id: 1, updated_at: "2026-09-20", action: "Đã chuyển xong", status_after: "RESOLVED" } },
+      sql: "INSERT INTO pm_issue_update VALUES (1, 1, '2026-09-20', 1, 'Đã chuyển xong', 'RESOLVED');",
+      undoSql: "BEGIN TRANSACTION; DELETE FROM pm_issue_update WHERE issue_update_id = 1; UPDATE pm_project_issue SET status = 'OPEN' WHERE issue_id = 1; COMMIT;",
+      undoOffline: { type: "bottleneck", row: { "Loại điểm nghẽn": "VẤN ĐỀ CHƯA XỬ LÝ", "Mã dự án": "DA-2026-001", "Chi tiết điểm nghẽn": "Chậm chuyển dữ liệu [OPEN]", "Bên liên quan": "Nội bộ FTU", "Mốc thời gian": "2026-09-05", "Số ngày trễ / chờ": 113 } }
+    },
+    {
+      id: "hist_sub_6",
+      kind: "THẨM ĐỊNH BÊN NGOÀI",
+      projectCode: "DA-2026-004",
+      title: "TR-006 - Thẩm định thiết kế cải tạo VJCBI",
+      party: "Sở Xây dựng Hà Nội",
+      solvedDate: "2026-05-25",
+      note: "Đạt yêu cầu thiết kế cải tạo",
+      triggerNote: null,
+      tableName: "pm_project_submission",
+      beforeRow: { submission_id: 6, submission_code: "TR-006", submitted_at: "2026-05-08", result: null, decided_at: null, result_note: "Đang chờ thẩm định thiết kế cải tạo" },
+      afterRow:  { submission_id: 6, submission_code: "TR-006", submitted_at: "2026-05-08", result: "APPROVED", decided_at: "2026-05-25", result_note: "Đạt yêu cầu thiết kế cải tạo" },
+      changedCols: ["result", "decided_at", "result_note"],
+      extraInsert: null,
+      sql: "UPDATE pm_project_submission SET result = 'APPROVED', decided_at = '2026-05-25', result_note = 'Đạt yêu cầu thiết kế cải tạo' WHERE submission_id = 6;",
+      undoSql: "UPDATE pm_project_submission SET result = NULL, decided_at = NULL, result_note = 'Đang chờ thẩm định thiết kế cải tạo' WHERE submission_id = 6;",
+      undoOffline: { type: "bottleneck", row: { "Loại điểm nghẽn": "THẨM ĐỊNH BÊN NGOÀI", "Mã dự án": "DA-2026-004", "Chi tiết điểm nghẽn": "TR-006 - Đang chờ thẩm định thiết kế cải tạo", "Bên liên quan": "Sở Xây dựng Hà Nội", "Mốc thời gian": "2026-05-08", "Số ngày trễ / chờ": 233 } }
+    }
+  ];
+  resolvedHistory = structuredClone(FALLBACK_RESOLVED_HISTORY);
 
   const fmt = (n) => Number(n || 0).toLocaleString("vi-VN");
   const escHtml = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -3019,6 +3758,8 @@
       closeSpotlight();
       closeAddProjectModal();
       closeSolveModal();
+      closeDiffModal();
+      closeDisburseModal();
       clearLinkedHighlight(false);
     }
   });
@@ -3168,6 +3909,7 @@
             : `<div class="alert-inline ok">Dự án ổn định, không có mốc trễ hay hồ sơ tồn đọng.</div>`}
           <div class="inspector-actions">
             <button class="clicky-btn secondary" onclick="closeSpotlight()">Đóng</button>
+            ${Number(chosenProj["Tổng giá trị HĐ (VND)"] || 0) > 0 ? `<button class="clicky-btn ok sm" onclick="closeSpotlight(); openDisburseModal('${chosenProj["Mã dự án"]}')">+ Giải ngân</button>` : ""}
             <button class="clicky-btn gold" onclick="closeSpotlight(); openAddProjectModal('${bKey}')">+ Thêm dự án tại đây</button>
             <button class="clicky-btn primary" onclick="closeSpotlight(); openProjectSql('${chosenProj["Mã dự án"]}')">Xem trong SQL</button>
           </div>
@@ -3213,25 +3955,230 @@
     `;
   }
 
+  function getAllResolvedItems() {
+    // Session items first (newest on top), then historical DB items not duplicated by session
+    const sessionIds = new Set(resolvedLog.map(x => x.dedupeKey).filter(Boolean));
+    const histFiltered = resolvedHistory.filter(h => !sessionIds.has(h.dedupeKey));
+    return [...resolvedLog, ...histFiltered];
+  }
+
+  function setResolvedTimeFilter(val, btnEl) {
+    resolvedTimeFilter = val;
+    document.querySelectorAll("#resolvedTimePills .filter-pill").forEach(b => b.classList.toggle("active", b.dataset.time === val));
+    renderResolvedLog();
+  }
+
+  function setResolvedTypeFilter(val) {
+    resolvedTypeFilter = val;
+    renderResolvedLog();
+  }
+
+  function formatResolvedAge(isoDate) {
+    const today = todayIso();
+    if (isoDate === today) return "Hôm nay · " + isoDate;
+    const diff = Math.floor((new Date(today + "T00:00:00") - new Date(isoDate + "T00:00:00")) / 86400000);
+    if (diff === 1) return "Hôm qua · " + isoDate;
+    if (diff > 1 && diff <= 30) return `${diff} ngày trước · ${isoDate}`;
+    return isoDate;
+  }
+
   function renderResolvedLog() {
-    const card = document.getElementById("resolvedLogCard");
-    if (!card) return;
-    if (!resolvedLog.length) {
-      card.style.display = "none";
+    const grid = document.getElementById("resolvedCardsGrid");
+    const tag = document.getElementById("resolvedCountTag");
+    if (!grid || !tag) return;
+
+    const all = getAllResolvedItems();
+    const todayMs = new Date(todayIso() + "T00:00:00").getTime();
+    const filtered = all.filter(item => {
+      if (resolvedTypeFilter !== "all" && item.kind !== resolvedTypeFilter) return false;
+      if (resolvedTimeFilter !== "all") {
+        const dMs = new Date((item.solvedDate || todayIso()) + "T00:00:00").getTime();
+        const days = Math.floor((todayMs - dMs) / 86400000);
+        if (resolvedTimeFilter === "today" && days > 0) return false;
+        if (resolvedTimeFilter === "7d" && days > 7) return false;
+        if (resolvedTimeFilter === "30d" && days > 30) return false;
+        if (resolvedTimeFilter === "90d" && days > 90) return false;
+      }
+      return true;
+    });
+
+    tag.textContent = filtered.length === all.length
+      ? `${all.length} mục`
+      : `Hiển thị ${filtered.length} / ${all.length} mục`;
+
+    if (!filtered.length) {
+      grid.innerHTML = `<div class="resolved-empty">Chưa có điểm nghẽn đã xử lý nào khớp với bộ lọc hiện tại.</div>`;
       return;
     }
-    card.style.display = "block";
-    document.getElementById("resolvedCountTag").textContent = `${resolvedLog.length} mục đã xử lý`;
-    document.getElementById("resolvedLogList").innerHTML = resolvedLog.map(item => `
-      <div class="resolved-log-item">
-        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
-          <strong><span class="resolved-dot"></span>${escHtml(item.title)}</strong>
-          <span style="color:var(--muted);font-size:11px;">${escHtml(item.time)}</span>
+
+    grid.innerHTML = filtered.map(item => `
+      <div class="resolved-card" onclick="openDiffModal('${item.id}')" title="Bấm để xem bảng Trước / Sau trong Database">
+        <div>
+          <div class="alert-card-head">
+            <span class="badge b-ok"><span class="sev-dot"></span>${escHtml(item.kind)}</span>
+            <span class="alert-code-pill">${escHtml(item.projectCode)}</span>
+          </div>
+          <div style="font-weight:700;font-size:13.5px;line-height:1.45;">${escHtml(item.title)}</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.4;">${escHtml(item.note)}</div>
+          <div class="alert-meta-row">
+            <span>${escHtml(item.party)} · <code>${escHtml(item.tableName)}</code></span>
+            <span class="resolved-date-chip">${escHtml(formatResolvedAge(item.solvedDate))}</span>
+          </div>
         </div>
-        <div style="color:var(--muted);margin-top:3px;">${escHtml(item.note)}</div>
-        <div class="resolved-log-sql">${escHtml(item.sql)}</div>
+        <div class="alert-card-foot">
+          <button class="clicky-btn secondary sm" onclick="event.stopPropagation(); openDiffModal('${item.id}')">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            Xem Trước / Sau
+          </button>
+          <button class="clicky-btn undo sm" onclick="event.stopPropagation(); undoResolvedItem('${item.id}')">
+            <svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></svg>
+            Hoàn tác
+          </button>
+        </div>
       </div>
     `).join("");
+  }
+
+  function renderDiffTableHtml(rowObj, changedSet, modeClass) {
+    const cols = Object.keys(rowObj || {});
+    if (!cols.length) return `<div style="padding:12px;color:var(--muted);font-size:12px;">Không có dữ liệu bảng.</div>`;
+    const fmtVal = (v) => v === null || v === undefined ? '<em style="opacity:.65">NULL</em>' : escHtml(v);
+    return `<div class="table-wrap">
+      <table class="diff-table">
+        <thead><tr>${cols.map(c => `<th>${escHtml(c)}</th>`).join("")}</tr></thead>
+        <tbody><tr>${cols.map(c => `<td class="${changedSet.has(c) ? modeClass : ""}">${fmtVal(rowObj[c])}</td>`).join("")}</tr></tbody>
+      </table>
+    </div>`;
+  }
+
+  function openDiffModal(id) {
+    const item = getAllResolvedItems().find(x => x.id === id);
+    if (!item) return;
+
+    const changedSet = new Set(item.changedCols || []);
+    const fmtChipVal = (v) => v === null || v === undefined ? "NULL" : String(v);
+    const chipsHtml = (item.changedCols || []).map(col => `
+      <span class="diff-chip">
+        <code>${escHtml(col)}</code>:
+        <span class="old-v">${escHtml(fmtChipVal(item.beforeRow?.[col]))}</span>
+        <span>→</span>
+        <span class="new-v">${escHtml(fmtChipVal(item.afterRow?.[col]))}</span>
+      </span>
+    `).join("");
+
+    document.getElementById("diffModalTitle").innerHTML = `
+      <svg class="ico ico-bold" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+      So sánh Database: ${escHtml(item.projectCode)} · ${escHtml(item.tableName)}
+    `;
+
+    let extraHtml = "";
+    if (item.extraInsert && item.extraInsert.row) {
+      const allCols = new Set(Object.keys(item.extraInsert.row));
+      extraHtml = `
+        <div class="diff-panel">
+          <div class="diff-panel-head after">
+            <span>Bản ghi mới được chèn thêm · ${escHtml(item.extraInsert.tableName)}</span>
+            <span>INSERT mới</span>
+          </div>
+          ${renderDiffTableHtml(item.extraInsert.row, allCols, "diff-cell-after")}
+        </div>
+      `;
+    }
+
+    document.getElementById("diffModalBody").innerHTML = `
+      <div class="diff-meta-bar">
+        <div>
+          <span class="badge b-ok"><span class="sev-dot"></span>${escHtml(item.kind)}</span>
+          <strong style="margin-left:6px;">${escHtml(item.title)}</strong>
+          <div style="color:var(--muted);font-size:12px;margin-top:3px;">Kết quả: ${escHtml(item.note)} · Ngày xử lý: <strong>${escHtml(item.solvedDate)}</strong></div>
+        </div>
+        ${item.triggerNote ? `<span class="badge b-info">${escHtml(item.triggerNote)}</span>` : ""}
+      </div>
+
+      ${chipsHtml ? `<div class="diff-change-summary">${chipsHtml}</div>` : ""}
+
+      <div class="diff-stack">
+        <div class="diff-panel">
+          <div class="diff-panel-head before">
+            <span>Trước khi xử lý · Bảng ${escHtml(item.tableName)}</span>
+            <span>Giá trị cũ (tô đậm)</span>
+          </div>
+          ${renderDiffTableHtml(item.beforeRow, changedSet, "diff-cell-before")}
+        </div>
+
+        <div class="diff-panel">
+          <div class="diff-panel-head after">
+            <span>Sau khi xử lý · Bảng ${escHtml(item.tableName)}</span>
+            <span>Giá trị mới (tô đậm)</span>
+          </div>
+          ${renderDiffTableHtml(item.afterRow, changedSet, "diff-cell-after")}
+        </div>
+
+        ${extraHtml}
+      </div>
+
+      <button type="button" class="sql-preview-toggle" onclick="toggleSqlPreview('diffSqlBox')">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Xem lệnh SQL đã thực thi
+      </button>
+      <pre class="sql-preview-box" id="diffSqlBox">${escHtml(item.sql)}</pre>
+    `;
+
+    document.getElementById("diffUndoBtn").onclick = () => { closeDiffModal(); undoResolvedItem(item.id); };
+    document.getElementById("diffLocateBtn").onclick = () => { closeDiffModal(); jumpToMapBuilding(item.projectCode); };
+    document.getElementById("diffModal").classList.add("open");
+    playChime();
+  }
+
+  function closeDiffModal() {
+    document.getElementById("diffModal").classList.remove("open");
+  }
+
+  function undoResolvedItem(id) {
+    const item = getAllResolvedItems().find(x => x.id === id);
+    if (!item) return;
+
+    if (sqliteDb && item.undoSql) {
+      try {
+        sqliteDb.run("PRAGMA foreign_keys = ON;");
+        sqliteDb.run(item.undoSql);
+        resolvedLog = resolvedLog.filter(x => x.id !== id);
+        resolvedHistory = resolvedHistory.filter(x => x.id !== id);
+        refreshAppDataFromSqlite(false);
+        markDbModified(true);
+      } catch (e) {
+        try { sqliteDb.run("ROLLBACK;"); } catch (_) {}
+        playErrorKnock();
+        alert("SQLite không thể hoàn tác mục này: " + e.message);
+        return;
+      }
+    } else {
+      resolvedLog = resolvedLog.filter(x => x.id !== id);
+      resolvedHistory = resolvedHistory.filter(x => x.id !== id);
+      if (item.undoOffline) {
+        if (item.undoOffline.type === "bottleneck") {
+          appData.bottlenecks.unshift(item.undoOffline.row);
+          const proj = appData.executive.find(r => r["Mã dự án"] === item.projectCode);
+          if (proj) {
+            if (item.kind === "MỐC TRỄ HẠN") proj["Mốc trễ hạn"] = Number(proj["Mốc trễ hạn"] || 0) + 1;
+            else if (item.kind === "THẨM ĐỊNH BÊN NGOÀI") proj["Chờ thẩm định ngoài"] = Number(proj["Chờ thẩm định ngoài"] || 0) + 1;
+            else proj["Vấn đề chưa xong"] = Number(proj["Vấn đề chưa xong"] || 0) + 1;
+          }
+        } else if (item.undoOffline.type === "regulation") {
+          const r = appData.regulations.find(x => x["Mã gói thầu"] === item.undoOffline.pkgCode);
+          if (r) Object.assign(r, item.undoOffline.prevRow);
+        }
+      }
+      renderKPIs();
+      renderChartsAndTables();
+      markDbModified(true);
+    }
+
+    playChime();
+    showAppToast(
+      `Đã hoàn tác (Undo) mục của ${item.projectCode}!`,
+      "Dữ liệu trong Database đã trở về trạng thái trước khi xử lý và cảnh báo đã hiện lại."
+    );
   }
 
   function renderChartsAndTables() {
@@ -3283,12 +4230,17 @@
     }).join("");
 
     document.getElementById("tblDashboardMain").innerHTML = `
-      <thead><tr><th>Mã</th><th>Tên dự án</th><th>Đơn vị thụ hưởng</th><th>Trạng thái</th><th class="num">Tổng HĐ (VND)</th><th class="num">Đã trả (VND)</th><th class="center">Tỷ lệ</th></tr></thead>
-      <tbody>${ex.map(r => `<tr class="clickable-row" onclick="jumpToMapBuilding('${r["Mã dự án"]}')" title="Bấm để định vị trên bản đồ FTU">
-        <td><strong>${escHtml(r["Mã dự án"])}</strong></td><td>${escHtml(r["Tên dự án"])}</td><td>${escHtml(r["Đơn vị thụ hưởng"])}</td>
+      <thead><tr><th>Mã</th><th>Tên dự án</th><th>Đơn vị thụ hưởng</th><th>Trạng thái</th><th class="num">Tổng HĐ (VND)</th><th class="num">Đã trả (VND)</th><th class="center">Tỷ lệ</th><th class="center">Giải ngân</th></tr></thead>
+      <tbody>${ex.map(r => `<tr>
+        <td class="clickable-row" onclick="jumpToMapBuilding('${r["Mã dự án"]}')" title="Bấm để định vị trên bản đồ FTU"><strong>${escHtml(r["Mã dự án"])}</strong></td>
+        <td class="clickable-row" onclick="jumpToMapBuilding('${r["Mã dự án"]}')">${escHtml(r["Tên dự án"])}</td>
+        <td>${escHtml(r["Đơn vị thụ hưởng"])}</td>
         <td><span class="badge ${r["Trạng thái"]==='CLOSED'?'b-ok':'b-info'}">${escHtml(r["Trạng thái"])}</span></td>
         <td class="num">${fmt(r["Tổng giá trị HĐ (VND)"])}</td><td class="num">${fmt(r["Đã giải ngân (VND)"])}</td>
         <td class="center"><strong>${r["Tỷ lệ giải ngân (%)"]}%</strong></td>
+        <td class="center">${Number(r["Tổng giá trị HĐ (VND)"] || 0) > 0
+          ? `<button class="clicky-btn ok sm" onclick="openDisburseModal('${r["Mã dự án"]}')">+ Giải ngân</button>`
+          : `<span style="color:var(--muted);font-size:11px;">Chưa có HĐ</span>`}</td>
       </tr>`).join("")}</tbody>
     `;
 
@@ -3423,23 +4375,103 @@
     document.getElementById("npUnitCustomWrap").style.display = sel === "__NEW__" ? "flex" : "none";
   }
 
+  let currentSponsorsCache = FALLBACK_SPONSORS;
+  let mixedFundingRows = [];
+
+  function renderMixedFundingRows() {
+    const host = document.getElementById("npMixedRows");
+    if (!host) return;
+    host.innerHTML = mixedFundingRows.map((row, idx) => `
+      <div class="mixed-row">
+        <select class="form-select" onchange="updateMixedFundingRow(${idx}, 'sourceType', this.value)">
+          <option value="SCHOOL" ${row.sourceType === "SCHOOL" ? "selected" : ""}>SCHOOL · Ngân sách trường</option>
+          <option value="STATE" ${row.sourceType === "STATE" ? "selected" : ""}>STATE · Nhà nước</option>
+          <option value="SPONSOR" ${row.sourceType === "SPONSOR" ? "selected" : ""}>SPONSOR · Tài trợ</option>
+        </select>
+        <select class="form-select" ${row.sourceType !== "SPONSOR" ? "disabled style='opacity:0.45'" : ""} onchange="updateMixedFundingRow(${idx}, 'sponsorId', Number(this.value))">
+          ${row.sourceType !== "SPONSOR"
+            ? `<option value="">— Không cần tài trợ —</option>`
+            : currentSponsorsCache.map(s => `<option value="${s.sponsor_id}" ${Number(row.sponsorId) === Number(s.sponsor_id) ? "selected" : ""}>${escHtml(s.sponsor_name)}</option>`).join("")}
+        </select>
+        <input class="form-input" type="number" min="0" step="10000" value="${row.amount}" oninput="updateMixedFundingRow(${idx}, 'amount', Number(this.value || 0))" placeholder="Số tiền" />
+        <select class="form-select" onchange="updateMixedFundingRow(${idx}, 'currency', this.value)">
+          <option value="VND" ${row.currency === "VND" ? "selected" : ""}>VND</option>
+          <option value="USD" ${row.currency === "USD" ? "selected" : ""}>USD</option>
+          <option value="EUR" ${row.currency === "EUR" ? "selected" : ""}>EUR</option>
+        </select>
+        <button type="button" class="mixed-del-btn" onclick="removeMixedFundingRow(${idx})" title="Xóa dòng" ${mixedFundingRows.length <= 1 ? "disabled style='opacity:0.35'" : ""}>
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    `).join("");
+  }
+
+  function addMixedFundingRow() {
+    mixedFundingRows.push({
+      sourceType: "STATE",
+      sponsorId: currentSponsorsCache[0]?.sponsor_id || 1,
+      amount: 500000000,
+      currency: "VND"
+    });
+    renderMixedFundingRows();
+    refreshAddProjectPreview();
+  }
+
+  function removeMixedFundingRow(idx) {
+    if (mixedFundingRows.length <= 1) return;
+    mixedFundingRows.splice(idx, 1);
+    renderMixedFundingRows();
+    refreshAddProjectPreview();
+  }
+
+  function updateMixedFundingRow(idx, field, val) {
+    if (!mixedFundingRows[idx]) return;
+    mixedFundingRows[idx][field] = val;
+    if (field === "sourceType") {
+      if (val === "SPONSOR") {
+        mixedFundingRows[idx].sponsorId = mixedFundingRows[idx].sponsorId || (currentSponsorsCache[0]?.sponsor_id || 1);
+        if (mixedFundingRows[idx].currency === "VND" && mixedFundingRows[idx].amount >= 100000000) {
+          mixedFundingRows[idx].currency = "USD";
+          mixedFundingRows[idx].amount = 20000;
+        }
+      } else {
+        mixedFundingRows[idx].currency = "VND";
+      }
+      renderMixedFundingRows();
+    }
+    refreshAddProjectPreview();
+  }
+
   function toggleSponsorField() {
     const st = document.getElementById("npSourceType").value;
     document.getElementById("npSponsorWrap").style.display = st === "SPONSOR" ? "flex" : "none";
     document.getElementById("npCurrencyWrap").style.display = st === "SPONSOR" ? "flex" : "none";
-    if (st !== "SPONSOR") document.getElementById("npCurrency").value = "VND";
+    document.getElementById("npMixedFundingWrap").classList.toggle("open", st === "MIXED");
+    if (st === "MIXED" && !mixedFundingRows.length) {
+      mixedFundingRows = [
+        { sourceType: "SCHOOL", sponsorId: null, amount: 1000000000, currency: "VND" },
+        { sourceType: "SPONSOR", sponsorId: currentSponsorsCache[currentSponsorsCache.length - 1]?.sponsor_id || 4, amount: 20000, currency: "USD" }
+      ];
+      renderMixedFundingRows();
+    }
+    if (st !== "SPONSOR" && st !== "MIXED") document.getElementById("npCurrency").value = "VND";
   }
 
   function openAddProjectModal(preselectBuilding = null) {
     closeSpotlight();
     const units = sqliteDb ? queryToObjects(sqliteDb, "SELECT unit_id, unit_name FROM core_unit ORDER BY unit_id;") : FALLBACK_UNITS;
-    const sponsors = sqliteDb ? queryToObjects(sqliteDb, "SELECT sponsor_id, sponsor_name FROM pm_sponsor ORDER BY sponsor_id;") : FALLBACK_SPONSORS;
+    currentSponsorsCache = sqliteDb ? queryToObjects(sqliteDb, "SELECT sponsor_id, sponsor_name FROM pm_sponsor ORDER BY sponsor_id;") : FALLBACK_SPONSORS;
+    mixedFundingRows = [
+      { sourceType: "SCHOOL", sponsorId: null, amount: 1000000000, currency: "VND" },
+      { sourceType: "SPONSOR", sponsorId: currentSponsorsCache[currentSponsorsCache.length - 1]?.sponsor_id || 4, amount: 20000, currency: "USD" }
+    ];
 
     document.getElementById("npUnit").innerHTML =
       units.map(u => `<option value="${u.unit_id}">${escHtml(u.unit_name)}</option>`).join("") +
       `<option value="__NEW__">+ Nhập đơn vị thụ hưởng mới...</option>`;
     document.getElementById("npSponsor").innerHTML =
-      sponsors.map(s => `<option value="${s.sponsor_id}">${escHtml(s.sponsor_name)}</option>`).join("");
+      currentSponsorsCache.map(s => `<option value="${s.sponsor_id}">${escHtml(s.sponsor_name)}</option>`).join("");
+    renderMixedFundingRows();
 
     document.getElementById("npCode").value = suggestNextProjectCode();
     document.getElementById("npName").value = "";
@@ -3488,10 +4520,25 @@
     const sponsorName = sourceType === "SPONSOR" ? (sponsorSel.options[sponsorSel.selectedIndex]?.text || "-") : "-";
     const currency = sourceType === "SPONSOR" ? document.getElementById("npCurrency").value : "VND";
     const fundAmount = sourceType === "SPONSOR" ? Math.max(0, Math.round(Number(document.getElementById("npSponsorAmt").value || 0))) : estimate;
+    const fundEntries = sourceType === "MIXED"
+      ? mixedFundingRows.map(r => {
+          const spObj = r.sourceType === "SPONSOR" ? currentSponsorsCache.find(s => Number(s.sponsor_id) === Number(r.sponsorId)) : null;
+          return {
+            sourceType: r.sourceType,
+            sponsorId: r.sourceType === "SPONSOR" ? Number(r.sponsorId || currentSponsorsCache[0]?.sponsor_id || 1) : null,
+            sponsorName: r.sourceType === "SPONSOR" ? (spObj?.sponsor_name || "Nhà tài trợ") : "-",
+            amount: Math.max(0, Math.round(Number(r.amount || 0))),
+            currency: r.currency || "VND"
+          };
+        })
+      : [{ sourceType, sponsorId, sponsorName, amount: fundAmount, currency }];
+    const fundingLabel = sourceType === "MIXED"
+      ? "Kết hợp: " + fundEntries.map(e => `${e.sourceType} (${e.currency})`).join(" + ")
+      : sourceType;
     const contractVal = Math.max(0, Math.round(Number(document.getElementById("npContractVal").value || 0)));
     const paidVal = Math.max(0, Math.round(Number(document.getElementById("npPaidVal").value || 0)));
     const desc = document.getElementById("npDesc").value.trim() || `Triển khai dự án tại ${BUILDING_CONFIG[bKey]?.name || bKey} (91 Chùa Láng)`;
-    return { code, bKey, name, isNewUnit, unitId, unitName, nature, status, estimate, sourceType, sponsorId, sponsorName, currency, fundAmount, contractVal, paidVal, desc };
+    return { code, bKey, name, isNewUnit, unitId, unitName, nature, status, estimate, sourceType, sponsorId, sponsorName, currency, fundAmount, fundEntries, fundingLabel, contractVal, paidVal, desc };
   }
 
   function buildAddProjectSql(f) {
@@ -3516,9 +4563,11 @@
       `INSERT INTO pm_proposal_review (review_id, proposal_id, result, approver_id, decided_date, note, assigned_unit_id, assigned_date, task_content) VALUES (${revId}, ${propId}, 'APPROVED', 2, ${sqlStr(today)}, 'Phê duyệt tạo dự án qua Dashboard trực quan', 2, ${sqlStr(today)}, ${sqlStr(f.desc)});`,
       `INSERT INTO fact_request (request_id, person_id, unit_id, term, type, status, opened_at) VALUES (${reqId}, 1, ${f.unitId}, '20261', 'pm_project', 'FORMED', ${sqlStr(today)});`,
       `INSERT INTO pm_project (project_id, project_code, request_id, proposal_id, project_name, description, formed_date, estimated_value) VALUES (${projId}, ${sqlStr(f.code)}, ${reqId}, ${propId}, ${sqlStr(f.name || "Dự án mới")}, ${sqlStr(f.desc)}, ${sqlStr(today)}, ${f.estimate});`,
-      `INSERT INTO pm_project_classification (classification_id, project_id, version_no, nature, scale, investment_form, funding_source, purpose, importance, group_abc, updated_at, updated_by) VALUES (${clsId}, ${projId}, 1, ${sqlStr(f.nature)}, ${sqlStr(f.estimate >= 1e9 ? "Vừa" : "Nhỏ")}, 'Đầu tư / Mua sắm', ${sqlStr(f.sourceType)}, ${sqlStr(f.desc)}, 'Cao', 'C', ${sqlStr(today)}, 1);`,
-      `INSERT INTO pm_project_funding (funding_id, project_id, sponsor_id, source_type, amount, currency) VALUES (${fundId}, ${projId}, ${f.sponsorId === null ? "NULL" : f.sponsorId}, ${sqlStr(f.sourceType)}, ${f.fundAmount}, ${sqlStr(f.currency)});`
+      `INSERT INTO pm_project_classification (classification_id, project_id, version_no, nature, scale, investment_form, funding_source, purpose, importance, group_abc, updated_at, updated_by) VALUES (${clsId}, ${projId}, 1, ${sqlStr(f.nature)}, ${sqlStr(f.estimate >= 1e9 ? "Vừa" : "Nhỏ")}, 'Đầu tư / Mua sắm', ${sqlStr(f.fundingLabel)}, ${sqlStr(f.desc)}, 'Cao', 'C', ${sqlStr(today)}, 1);`
     );
+    f.fundEntries.forEach((fe, idx) => {
+      lines.push(`INSERT INTO pm_project_funding (funding_id, project_id, sponsor_id, source_type, amount, currency) VALUES (${fundId + idx}, ${projId}, ${fe.sponsorId === null ? "NULL" : fe.sponsorId}, ${sqlStr(fe.sourceType)}, ${fe.amount}, ${sqlStr(fe.currency)});`);
+    });
 
     if (f.status !== "FORMED") {
       lines.push(`INSERT INTO pm_project_status_history (history_id, project_id, status_code, changed_at, changed_by, note) VALUES (${histId}, ${projId}, ${sqlStr(f.status)}, ${sqlStr(today)}, 1, 'Cập nhật giai đoạn khởi tạo');`);
@@ -3612,12 +4661,14 @@
         "Tỷ lệ giải ngân (%)": pct,
         "Mốc trễ hạn": 0, "Vấn đề chưa xong": 0, "Chờ thẩm định ngoài": 0
       });
-      appData.funding.push({
-        "Mã dự án": f.code,
-        "Loại nguồn vốn": f.sourceType,
-        "Tên nhà tài trợ": f.sponsorName,
-        "Số tiền tài trợ": f.fundAmount,
-        "Loại tiền": f.currency
+      f.fundEntries.forEach(fe => {
+        appData.funding.push({
+          "Mã dự án": f.code,
+          "Loại nguồn vốn": fe.sourceType,
+          "Tên nhà tài trợ": fe.sponsorName,
+          "Số tiền tài trợ": fe.amount,
+          "Loại tiền": fe.currency
+        });
       });
       projectBuildingMap[f.code] = f.bKey;
       saveProjectBuildingMap();
@@ -3749,6 +4800,11 @@
     document.getElementById("solveSqlPreview").textContent = buildSolveSql();
   }
 
+  function sqlNullable(v) {
+    if (v === null || v === undefined) return "NULL";
+    return typeof v === "number" ? String(v) : sqlStr(v);
+  }
+
   function submitSolveAlert() {
     if (!activeSolveTarget) return;
     const errEl = document.getElementById("solveError");
@@ -3756,20 +4812,69 @@
 
     const { idx, item } = activeSolveTarget;
     const kind = item["Loại điểm nghẽn"];
-    const dateVal = document.getElementById("solveDate").value;
+    const dateVal = document.getElementById("solveDate").value || todayIso();
     const note = document.getElementById("solveNote").value.trim();
     if (!note) { errEl.textContent = "Vui lòng nhập ghi chú kết quả xử lý."; errEl.classList.add("show"); playErrorKnock(); return; }
-    if (kind === "MỐC TRỄ HẠN" && document.getElementById("solveActionMode").value === "EXTEND" && dateVal <= todayIso()) {
+    const msMode = kind === "MỐC TRỄ HẠN" ? document.getElementById("solveActionMode").value : null;
+    if (kind === "MỐC TRỄ HẠN" && msMode === "EXTEND" && dateVal <= todayIso()) {
       errEl.textContent = "Ngày gia hạn mới phải lớn hơn ngày hiện tại để hết trạng thái trễ hạn.";
       errEl.classList.add("show"); playErrorKnock(); return;
     }
 
     const sql = buildSolveSql();
+    let tableName = "", beforeRow = null, afterRow = null, extraInsert = null, undoSql = "", triggerNote = null, dedupeKey = "";
+
     if (sqliteDb) {
       try {
         sqliteDb.run("PRAGMA foreign_keys = ON;");
-        sqliteDb.run(sql);
-        refreshAppDataFromSqlite();
+
+        // 1. Capture live BEFORE snapshot & exact Undo SQL
+        if (kind === "MỐC TRỄ HẠN") {
+          tableName = "pm_milestone";
+          const msWhere = item._pk ? `milestone_id = ${item._pk}` : `milestone_name = ${sqlStr(item["Chi tiết điểm nghẽn"])}`;
+          beforeRow = queryToObjects(sqliteDb, `SELECT milestone_id, project_id, milestone_name, plan_start, plan_end, actual_start, actual_end FROM pm_milestone WHERE ${msWhere} LIMIT 1;`)[0];
+          const nextPuId = getNextId("pm_progress_update", "update_id", 8);
+          dedupeKey = `ms_${beforeRow?.milestone_id || item["Chi tiết điểm nghẽn"]}`;
+
+          sqliteDb.run(sql);
+
+          afterRow = queryToObjects(sqliteDb, `SELECT milestone_id, project_id, milestone_name, plan_start, plan_end, actual_start, actual_end FROM pm_milestone WHERE milestone_id = ${beforeRow.milestone_id};`)[0];
+          if (msMode === "COMPLETE") {
+            const insRow = queryToObjects(sqliteDb, `SELECT update_id, project_id, milestone_id, updated_at, content, percent_done FROM pm_progress_update WHERE update_id = ${nextPuId};`)[0];
+            if (insRow) extraInsert = { tableName: "pm_progress_update", row: insRow };
+            undoSql = `BEGIN TRANSACTION; DELETE FROM pm_progress_update WHERE update_id = ${nextPuId}; UPDATE pm_milestone SET plan_end = ${sqlNullable(beforeRow.plan_end)}, actual_start = ${sqlNullable(beforeRow.actual_start)}, actual_end = ${sqlNullable(beforeRow.actual_end)} WHERE milestone_id = ${beforeRow.milestone_id}; COMMIT;`;
+          } else {
+            undoSql = `UPDATE pm_milestone SET plan_end = ${sqlNullable(beforeRow.plan_end)} WHERE milestone_id = ${beforeRow.milestone_id};`;
+          }
+        } else if (kind === "THẨM ĐỊNH BÊN NGOÀI") {
+          tableName = "pm_project_submission";
+          const subCode = String(item["Chi tiết điểm nghẽn"]).split(" - ")[0].trim();
+          const subWhere = item._pk ? `submission_id = ${item._pk}` : `submission_code = ${sqlStr(subCode)}`;
+          beforeRow = queryToObjects(sqliteDb, `SELECT submission_id, submission_code, submitted_at, result, decided_at, result_note FROM pm_project_submission WHERE ${subWhere} LIMIT 1;`)[0];
+          dedupeKey = `sub_${beforeRow?.submission_id || subCode}`;
+
+          sqliteDb.run(sql);
+
+          afterRow = queryToObjects(sqliteDb, `SELECT submission_id, submission_code, submitted_at, result, decided_at, result_note FROM pm_project_submission WHERE submission_id = ${beforeRow.submission_id};`)[0];
+          undoSql = `UPDATE pm_project_submission SET result = ${sqlNullable(beforeRow.result)}, decided_at = ${sqlNullable(beforeRow.decided_at)}, result_note = ${sqlNullable(beforeRow.result_note)} WHERE submission_id = ${beforeRow.submission_id};`;
+        } else {
+          tableName = "pm_project_issue";
+          triggerNote = "Trigger trg_issue_sync tự đồng bộ status → RESOLVED";
+          const cleanContent = String(item["Chi tiết điểm nghẽn"]).replace(/\s*\[(OPEN|IN_PROGRESS)\]$/, "");
+          const issWhere = item._pk ? `issue_id = ${item._pk}` : `content = ${sqlStr(cleanContent)}`;
+          beforeRow = queryToObjects(sqliteDb, `SELECT issue_id, project_id, content, related_party, raised_at, status FROM pm_project_issue WHERE ${issWhere} LIMIT 1;`)[0];
+          const nextIuId = getNextId("pm_issue_update", "issue_update_id", 5);
+          dedupeKey = `iss_${beforeRow?.issue_id || cleanContent}`;
+
+          sqliteDb.run(sql);
+
+          afterRow = queryToObjects(sqliteDb, `SELECT issue_id, project_id, content, related_party, raised_at, status FROM pm_project_issue WHERE issue_id = ${beforeRow.issue_id};`)[0];
+          const insRow = queryToObjects(sqliteDb, `SELECT issue_update_id, issue_id, updated_at, action, status_after FROM pm_issue_update WHERE issue_update_id = ${nextIuId};`)[0];
+          if (insRow) extraInsert = { tableName: "pm_issue_update", row: insRow };
+          undoSql = `BEGIN TRANSACTION; DELETE FROM pm_issue_update WHERE issue_update_id = ${nextIuId}; UPDATE pm_project_issue SET status = ${sqlNullable(beforeRow.status)} WHERE issue_id = ${beforeRow.issue_id}; COMMIT;`;
+        }
+
+        refreshAppDataFromSqlite(false);
         markDbModified(true);
       } catch (e) {
         try { sqliteDb.run("ROLLBACK;"); } catch (_) {}
@@ -3779,6 +4884,29 @@
         return;
       }
     } else {
+      // Offline fallback before/after snapshot
+      if (kind === "MỐC TRỄ HẠN") {
+        tableName = "pm_milestone";
+        beforeRow = { project_code: item["Mã dự án"], milestone_name: item["Chi tiết điểm nghẽn"], plan_end: item["Mốc thời gian"], actual_end: null };
+        afterRow = msMode === "EXTEND"
+          ? { project_code: item["Mã dự án"], milestone_name: item["Chi tiết điểm nghẽn"], plan_end: dateVal, actual_end: null }
+          : { project_code: item["Mã dự án"], milestone_name: item["Chi tiết điểm nghẽn"], plan_end: item["Mốc thời gian"], actual_end: dateVal };
+      } else if (kind === "THẨM ĐỊNH BÊN NGOÀI") {
+        tableName = "pm_project_submission";
+        const parts = String(item["Chi tiết điểm nghẽn"]).split(" - ");
+        beforeRow = { submission_code: parts[0], submitted_at: item["Mốc thời gian"], result: null, decided_at: null, result_note: parts.slice(1).join(" - ") };
+        afterRow = { submission_code: parts[0], submitted_at: item["Mốc thời gian"], result: "APPROVED", decided_at: dateVal, result_note: note };
+      } else {
+        tableName = "pm_project_issue";
+        triggerNote = "Trigger trg_issue_sync tự đồng bộ status → RESOLVED";
+        const m = String(item["Chi tiết điểm nghẽn"]).match(/\[(OPEN|IN_PROGRESS)\]$/);
+        const oldSt = m ? m[1] : "OPEN";
+        const clean = String(item["Chi tiết điểm nghẽn"]).replace(/\s*\[(OPEN|IN_PROGRESS)\]$/, "");
+        beforeRow = { project_code: item["Mã dự án"], content: clean, related_party: item["Bên liên quan"], raised_at: item["Mốc thời gian"], status: oldSt };
+        afterRow = { project_code: item["Mã dự án"], content: clean, related_party: item["Bên liên quan"], raised_at: item["Mốc thời gian"], status: "RESOLVED" };
+        extraInsert = { tableName: "pm_issue_update", row: { updated_at: dateVal, action: note, status_after: "RESOLVED" } };
+      }
+
       appData.bottlenecks.splice(idx, 1);
       const proj = appData.executive.find(r => r["Mã dự án"] === item["Mã dự án"]);
       if (proj) {
@@ -3791,12 +4919,26 @@
       markDbModified(true);
     }
 
-    const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const changedCols = Object.keys(afterRow || {}).filter(k => String(beforeRow?.[k]) !== String(afterRow?.[k]));
+    const newId = "res_" + Date.now() + "_" + Math.floor(Math.random() * 999);
     resolvedLog.unshift({
-      title: `[${item["Mã dự án"]}] ${kind}: ${item["Chi tiết điểm nghẽn"]}`,
-      note: note,
-      sql: sql.replace(/\s+/g, " "),
-      time: nowStr
+      id: newId,
+      dedupeKey,
+      kind,
+      projectCode: item["Mã dự án"],
+      title: String(item["Chi tiết điểm nghẽn"]).replace(/\s*\[(OPEN|IN_PROGRESS)\]$/, ""),
+      party: item["Bên liên quan"],
+      solvedDate: todayIso(),
+      note,
+      triggerNote,
+      tableName,
+      beforeRow,
+      afterRow,
+      changedCols,
+      extraInsert,
+      sql,
+      undoSql,
+      undoOffline: { type: "bottleneck", row: structuredClone(item) }
     });
     renderResolvedLog();
 
@@ -3807,18 +4949,30 @@
     showAppToast(
       `Đã xử lý điểm nghẽn của ${item["Mã dự án"]}!`,
       kind === "VẤN ĐỀ CHƯA XỬ LÝ"
-        ? "Trigger trg_issue_sync đã tự động chuyển trạng thái vấn đề sang RESOLVED."
-        : "Dữ liệu đã được cập nhật và tự động gỡ cảnh báo trên toàn hệ thống."
+        ? "Trigger trg_issue_sync đã tự động chuyển trạng thái sang RESOLVED."
+        : "Đã chuyển sang mục Điểm nghẽn đã xử lý.",
+      `<button class="clicky-btn secondary sm" onclick="openDiffModal('${newId}')">Xem bảng Trước / Sau</button>
+       <button class="clicky-btn undo sm" onclick="undoResolvedItem('${newId}')">Hoàn tác</button>`
     );
   }
 
   function solveRegulationRow(pkgCode, targetDoc) {
     const sql = `UPDATE pm_procurement_package SET regulation_id = COALESCE((SELECT superseded_by FROM pm_regulation WHERE regulation_id = pm_procurement_package.regulation_id), 2) WHERE package_code = ${sqlStr(pkgCode)};`;
+    const regRowOrig = appData.regulations.find(r => r["Mã gói thầu"] === pkgCode);
+    const projectCode = regRowOrig ? regRowOrig["Mã dự án"] : "";
+    const pkgName = regRowOrig ? regRowOrig["Tên gói thầu"] : pkgCode;
+    let beforeRow = null, afterRow = null, undoSql = "";
+
     if (sqliteDb) {
       try {
         sqliteDb.run("PRAGMA foreign_keys = ON;");
+        beforeRow = queryToObjects(sqliteDb, `SELECT pk.package_id, pk.package_code, pk.package_name, pk.regulation_id, r.doc_number, COALESCE(r.effective_to, 'Đang hiệu lực') AS hieu_luc_den FROM pm_procurement_package pk LEFT JOIN pm_regulation r ON r.regulation_id = pk.regulation_id WHERE pk.package_code = ${sqlStr(pkgCode)};`)[0];
+        undoSql = `UPDATE pm_procurement_package SET regulation_id = ${sqlNullable(beforeRow.regulation_id)} WHERE package_code = ${sqlStr(pkgCode)};`;
+
         sqliteDb.run(sql);
-        refreshAppDataFromSqlite();
+
+        afterRow = queryToObjects(sqliteDb, `SELECT pk.package_id, pk.package_code, pk.package_name, pk.regulation_id, r.doc_number, COALESCE(r.effective_to, 'Đang hiệu lực') AS hieu_luc_den FROM pm_procurement_package pk LEFT JOIN pm_regulation r ON r.regulation_id = pk.regulation_id WHERE pk.package_code = ${sqlStr(pkgCode)};`)[0];
+        refreshAppDataFromSqlite(false);
         markDbModified(true);
       } catch (e) {
         playErrorKnock();
@@ -3826,28 +4980,427 @@
         return;
       }
     } else {
-      const row = appData.regulations.find(r => r["Mã gói thầu"] === pkgCode);
-      if (row) {
-        row["Quy định áp dụng"] = targetDoc;
-        row["Hiệu lực đến"] = "Đang hiệu lực";
-        row["Cảnh báo tuân thủ"] = "Hợp lệ";
-        row["Văn bản thay thế"] = "-";
+      beforeRow = { package_code: pkgCode, package_name: pkgName, regulation_id: 1, doc_number: regRowOrig?.["Quy định áp dụng"] || "24/2024/NĐ-CP", hieu_luc_den: regRowOrig?.["Hiệu lực đến"] || "2025-07-03" };
+      afterRow = { package_code: pkgCode, package_name: pkgName, regulation_id: 2, doc_number: targetDoc, hieu_luc_den: "Đang hiệu lực" };
+      if (regRowOrig) {
+        regRowOrig["Quy định áp dụng"] = targetDoc;
+        regRowOrig["Hiệu lực đến"] = "Đang hiệu lực";
+        regRowOrig["Cảnh báo tuân thủ"] = "Hợp lệ";
+        regRowOrig["Văn bản thay thế"] = "-";
       }
       renderKPIs();
       renderChartsAndTables();
       markDbModified(true);
     }
 
-    const nowStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const changedCols = Object.keys(afterRow || {}).filter(k => String(beforeRow?.[k]) !== String(afterRow?.[k]));
+    const newId = "res_reg_" + Date.now() + "_" + Math.floor(Math.random() * 999);
     resolvedLog.unshift({
-      title: `Cập nhật pháp lý gói thầu ${pkgCode} → ${targetDoc}`,
-      note: "Đã nâng cấp căn cứ pháp lý lên văn bản mới nhất đang có hiệu lực.",
-      sql: sql,
-      time: nowStr
+      id: newId,
+      dedupeKey: `reg_${pkgCode}`,
+      kind: "QUY ĐỊNH PHÁP LÝ",
+      projectCode,
+      title: `${pkgCode} · ${pkgName}`,
+      party: "Phòng QLDA · Pháp chế",
+      solvedDate: todayIso(),
+      note: `Đã nâng cấp căn cứ pháp lý lên ${targetDoc} đang có hiệu lực.`,
+      triggerNote: null,
+      tableName: "pm_procurement_package",
+      beforeRow,
+      afterRow,
+      changedCols,
+      extraInsert: null,
+      sql,
+      undoSql,
+      undoOffline: { type: "regulation", pkgCode, prevRow: regRowOrig ? { "Quy định áp dụng": beforeRow.doc_number, "Hiệu lực đến": beforeRow.hieu_luc_den, "Cảnh báo tuân thủ": "CẦN RÀ SOÁT (Hết hiệu lực)", "Văn bản thay thế": targetDoc } : null }
     });
     renderResolvedLog();
     playChime();
-    showAppToast(`Gói thầu ${pkgCode} đã đạt chuẩn pháp lý!`, `Đã chuyển sang áp dụng ${targetDoc} và xóa cảnh báo Q12.`);
+    showAppToast(
+      `Gói thầu ${pkgCode} đã đạt chuẩn pháp lý!`,
+      `Đã cập nhật lên ${targetDoc} và chuyển vào mục Đã xử lý.`,
+      `<button class="clicky-btn secondary sm" onclick="openDiffModal('${newId}')">Xem bảng Trước / Sau</button>
+       <button class="clicky-btn undo sm" onclick="undoResolvedItem('${newId}')">Hoàn tác</button>`
+    );
+  }
+
+  /* =========================================================================
+     5B. DISBURSEMENT UPDATER — IPHONE ALARM SCROLL WHEEL + LIVE GAUGE
+     ========================================================================= */
+  const WHEEL_ITEM_H = 44;
+  let wheelsBuilt = false;
+  let wheelBIdx = 0;       // 0..20 billion VND
+  let wheelMIdx = 0;       // 0..99 (x 10 million VND -> 0..990M)
+  let wheelSilent = false;
+  let disburseContracts = [];
+  let activeContractInfo = null;
+
+  const FALLBACK_CONTRACTS = [
+    { contract_id: 1, contract_code: "HD-2026-001", project_code: "DA-2026-001", contractor_name: "Công ty mẫu", value: 780000000, paid: 0 },
+    { contract_id: 3, contract_code: "HD-2026-003", project_code: "DA-2026-002", contractor_name: "Đơn vị đào tạo mẫu", value: 880000000, paid: 440000000 },
+    { contract_id: 2, contract_code: "HD-2026-002", project_code: "DA-2026-003", contractor_name: "Nhà thầu thiết bị mẫu", value: 2100000000, paid: 2100000000 },
+    { contract_id: 4, contract_code: "HD-2026-004", project_code: "DA-2026-004", contractor_name: "Công ty CP Xây dựng & Cải tạo mẫu", value: 3100000000, paid: 930000000 },
+    { contract_id: 5, contract_code: "HD-2026-005", project_code: "DA-2026-004", contractor_name: "Công ty TNHH Thiết bị Nghe nhìn mẫu", value: 1150000000, paid: 500000000 }
+  ];
+
+  function fmtVndShort(v) {
+    const n = Number(v || 0);
+    if (n === 0) return "0 đ";
+    if (n >= 1e9) return (n / 1e9).toFixed(2).replace(".", ",") + " tỷ";
+    return Math.round(n / 1e6).toLocaleString("vi-VN") + " tr";
+  }
+
+  function updateDrumVisuals(drumEl, activeIdx) {
+    const items = drumEl.querySelectorAll(".ios-drum-item");
+    items.forEach((el, i) => {
+      const dist = i - activeIdx;
+      const absD = Math.abs(dist);
+      el.classList.toggle("active", absD === 0);
+      const rot = Math.max(-52, Math.min(52, dist * -18));
+      const sc = absD === 0 ? 1.04 : Math.max(0.76, 1 - absD * 0.11);
+      const op = absD === 0 ? 1 : Math.max(0.22, 0.72 - absD * 0.22);
+      el.style.transform = `rotateX(${rot}deg) scale(${sc})`;
+      el.style.opacity = op;
+    });
+  }
+
+  function bindDrumInteraction(drumEl, maxIdx, onIndexChange) {
+    let curIdx = 0;
+    let isDrag = false, startY = 0, startTop = 0, didDrag = false;
+    let snapTimer = null;
+
+    const syncFromScroll = () => {
+      const idx = Math.max(0, Math.min(maxIdx, Math.round(drumEl.scrollTop / WHEEL_ITEM_H)));
+      updateDrumVisuals(drumEl, idx);
+      if (idx !== curIdx) {
+        curIdx = idx;
+        if (!wheelSilent) playWheelTick();
+        onIndexChange(idx);
+      }
+    };
+
+    drumEl.addEventListener("scroll", () => {
+      syncFromScroll();
+    }, { passive: true });
+
+    // Smooth single-step mouse wheel control
+    drumEl.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const dir = e.deltaY > 0 ? 1 : -1;
+      const target = Math.max(0, Math.min(maxIdx, curIdx + dir));
+      drumEl.scrollTo({ top: target * WHEEL_ITEM_H, behavior: "smooth" });
+    }, { passive: false });
+
+    // Authentic iPhone drag-to-roll with pointer capture
+    drumEl.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      isDrag = true;
+      didDrag = false;
+      startY = e.clientY;
+      startTop = drumEl.scrollTop;
+      drumEl.classList.add("dragging");
+      drumEl.setPointerCapture(e.pointerId);
+    });
+
+    drumEl.addEventListener("pointermove", (e) => {
+      if (!isDrag) return;
+      const dy = e.clientY - startY;
+      if (Math.abs(dy) > 4) didDrag = true;
+      if (didDrag) {
+        drumEl.scrollTop = startTop - dy * 1.15;
+        syncFromScroll();
+      }
+    });
+
+    const endDrag = (e) => {
+      if (!isDrag) return;
+      isDrag = false;
+      drumEl.classList.remove("dragging");
+      try { drumEl.releasePointerCapture(e.pointerId); } catch (_) {}
+      const target = Math.max(0, Math.min(maxIdx, Math.round(drumEl.scrollTop / WHEEL_ITEM_H)));
+      clearTimeout(snapTimer);
+      snapTimer = setTimeout(() => {
+        drumEl.scrollTo({ top: target * WHEEL_ITEM_H, behavior: "smooth" });
+      }, 15);
+    };
+    drumEl.addEventListener("pointerup", endDrag);
+    drumEl.addEventListener("pointercancel", endDrag);
+
+    // Click any visible item to roll it smoothly to center
+    drumEl.addEventListener("click", (e) => {
+      if (didDrag) return;
+      const itemEl = e.target.closest(".ios-drum-item");
+      if (!itemEl) return;
+      const idx = Number(itemEl.dataset.idx);
+      drumEl.scrollTo({ top: idx * WHEEL_ITEM_H, behavior: "smooth" });
+    });
+
+    return {
+      setIndex(idx, smooth = true) {
+        const clamped = Math.max(0, Math.min(maxIdx, idx));
+        curIdx = clamped;
+        drumEl.scrollTo({ top: clamped * WHEEL_ITEM_H, behavior: smooth ? "smooth" : "auto" });
+        updateDrumVisuals(drumEl, clamped);
+      }
+    };
+  }
+
+  let drumCtrlB = null, drumCtrlM = null;
+
+  function initDisburseWheels() {
+    if (wheelsBuilt) return;
+    const bEl = document.getElementById("wheelBillion");
+    const mEl = document.getElementById("wheelMillion");
+
+    let bHtml = '<div class="ios-drum-pad"></div>';
+    for (let i = 0; i <= 20; i++) {
+      bHtml += `<div class="ios-drum-item" data-idx="${i}">${i} <span class="u">tỷ</span></div>`;
+    }
+    bHtml += '<div class="ios-drum-pad"></div>';
+    bEl.innerHTML = bHtml;
+
+    let mHtml = '<div class="ios-drum-pad"></div>';
+    for (let i = 0; i <= 99; i++) {
+      const val = i * 10;
+      mHtml += `<div class="ios-drum-item" data-idx="${i}">${String(val).padStart(3, "0")} <span class="u">tr</span></div>`;
+    }
+    mHtml += '<div class="ios-drum-pad"></div>';
+    mEl.innerHTML = mHtml;
+
+    drumCtrlB = bindDrumInteraction(bEl, 20, (idx) => { wheelBIdx = idx; updateDisburseGauge(); });
+    drumCtrlM = bindDrumInteraction(mEl, 99, (idx) => { wheelMIdx = idx; updateDisburseGauge(); });
+    wheelsBuilt = true;
+  }
+
+  function getSelectedWheelAmount() {
+    return wheelBIdx * 1000000000 + wheelMIdx * 10000000;
+  }
+
+  function spinWheelToAmount(amountVnd, silent = false) {
+    initDisburseWheels();
+    const clamped = Math.max(0, Math.min(20990000000, Math.round(amountVnd / 10000000) * 10000000));
+    const b = Math.floor(clamped / 1000000000);
+    const m = Math.floor((clamped % 1000000000) / 10000000);
+    wheelBIdx = b;
+    wheelMIdx = m;
+    wheelSilent = silent;
+    drumCtrlB.setIndex(b, !silent);
+    drumCtrlM.setIndex(m, !silent);
+    if (silent) {
+      setTimeout(() => { wheelSilent = false; }, 60);
+    }
+    updateDisburseGauge();
+  }
+
+  function spinWheelByDelta(deltaVnd) {
+    spinWheelToAmount(getSelectedWheelAmount() + deltaVnd, false);
+  }
+
+  function spinWheelToRemaining() {
+    if (!activeContractInfo) return;
+    const rem = Math.max(0, Number(activeContractInfo.value) - Number(activeContractInfo.paid));
+    const safeRem = Math.floor(rem / 10000000) * 10000000;
+    spinWheelToAmount(safeRem, false);
+  }
+
+  function spinWheelOverCap() {
+    if (!activeContractInfo) return;
+    const rem = Math.max(0, Number(activeContractInfo.value) - Number(activeContractInfo.paid));
+    spinWheelToAmount(rem + 250000000, false);
+  }
+
+  function loadContractsForDisbursement() {
+    if (sqliteDb) {
+      return queryToObjects(sqliteDb, `
+        SELECT c.contract_id, c.contract_code, p.project_code, n.contractor_name, c.value,
+               COALESCE((SELECT SUM(py.amount) FROM pm_payment py WHERE py.contract_id = c.contract_id), 0) AS paid
+        FROM pm_contract c
+        JOIN pm_selection_attempt sa USING(attempt_id)
+        JOIN pm_procurement_package pk USING(package_id)
+        JOIN pm_procurement_plan pl USING(plan_id)
+        JOIN pm_project p USING(project_id)
+        JOIN pm_contractor n USING(contractor_id)
+        ORDER BY p.project_code, c.contract_code;
+      `);
+    }
+    // Sync fallback contracts with any newly added projects in offline mode
+    const list = structuredClone(FALLBACK_CONTRACTS);
+    appData.executive.forEach((p, idx) => {
+      if (!list.some(c => c.project_code === p["Mã dự án"]) && Number(p["Tổng giá trị HĐ (VND)"] || 0) > 0) {
+        list.push({
+          contract_id: 100 + idx,
+          contract_code: `HD-${p["Mã dự án"].slice(-3)}`,
+          project_code: p["Mã dự án"],
+          contractor_name: "Nhà thầu trúng thầu",
+          value: Number(p["Tổng giá trị HĐ (VND)"]),
+          paid: Number(p["Đã giải ngân (VND)"])
+        });
+      }
+    });
+    return list;
+  }
+
+  function openDisburseModal(preselectProject = null) {
+    initDisburseWheels();
+    disburseContracts = loadContractsForDisbursement();
+    const projsWithContract = appData.executive.filter(p => disburseContracts.some(c => c.project_code === p["Mã dự án"]));
+    if (!projsWithContract.length) {
+      alert("Chưa có dự án nào ký hợp đồng để cập nhật giải ngân.");
+      return;
+    }
+
+    const pSel = document.getElementById("dgProjectSel");
+    pSel.innerHTML = projsWithContract.map(p => `<option value="${escHtml(p["Mã dự án"])}">${escHtml(p["Mã dự án"])} · ${escHtml(p["Tên dự án"])}</option>`).join("");
+    if (preselectProject && projsWithContract.some(p => p["Mã dự án"] === preselectProject)) {
+      pSel.value = preselectProject;
+    } else if (projsWithContract.some(p => p["Mã dự án"] === "DA-2026-004")) {
+      pSel.value = "DA-2026-004";
+    }
+
+    document.getElementById("disburseError").classList.remove("show");
+    document.getElementById("disburseSqlPreview").classList.remove("open");
+    onDisburseProjectChange();
+    document.getElementById("disburseModal").classList.add("open");
+    playChime();
+  }
+
+  function closeDisburseModal() {
+    document.getElementById("disburseModal").classList.remove("open");
+  }
+
+  function onDisburseProjectChange() {
+    const pCode = document.getElementById("dgProjectSel").value;
+    const cList = disburseContracts.filter(c => c.project_code === pCode);
+    const cSel = document.getElementById("dgContractSel");
+    cSel.innerHTML = cList.map(c => {
+      const rem = Math.max(0, Number(c.value) - Number(c.paid));
+      return `<option value="${c.contract_id}">${escHtml(c.contract_code)} · ${fmtVndShort(c.value)} (còn ${fmtVndShort(rem)})</option>`;
+    }).join("");
+    // Auto-select first contract that still has remaining balance
+    const openC = cList.find(c => Number(c.paid) < Number(c.value));
+    if (openC) cSel.value = String(openC.contract_id);
+    onDisburseContractChange();
+  }
+
+  function onDisburseContractChange() {
+    const cid = Number(document.getElementById("dgContractSel").value);
+    activeContractInfo = disburseContracts.find(c => Number(c.contract_id) === cid) || disburseContracts[0];
+    document.getElementById("disburseError").classList.remove("show");
+    spinWheelToAmount(0, true);
+  }
+
+  function updateDisburseGauge() {
+    if (!activeContractInfo) return;
+    const totalVal = Math.max(1, Number(activeContractInfo.value || 0));
+    const oldPaid = Number(activeContractInfo.paid || 0);
+    const addAmt = getSelectedWheelAmount();
+    const newPaid = oldPaid + addAmt;
+    const isOver = newPaid > totalVal;
+
+    const basePct = Math.min(100, (100 * oldPaid) / totalVal);
+    const newPctRaw = (100 * newPaid) / totalVal;
+    const addPctBar = isOver ? Math.max(0, 100 - basePct) : Math.min(100 - basePct, (100 * addAmt) / totalVal);
+    const deltaPct = (100 * addAmt) / totalVal;
+
+    const pctEl = document.getElementById("dgPctBig");
+    pctEl.textContent = newPctRaw.toFixed(1) + "%";
+    pctEl.classList.toggle("over", isOver);
+    pctEl.classList.toggle("ok", !isOver && addAmt > 0);
+
+    const deltaEl = document.getElementById("dgPctDelta");
+    deltaEl.textContent = addAmt > 0 ? `+${deltaPct.toFixed(1)}%` : "";
+    deltaEl.classList.toggle("over", isOver);
+
+    document.getElementById("dgBarBase").style.width = basePct.toFixed(2) + "%";
+    const addBar = document.getElementById("dgBarAdd");
+    addBar.style.width = addPctBar.toFixed(2) + "%";
+    addBar.classList.toggle("over", isOver);
+
+    const pill = document.getElementById("dgStatusPill");
+    if (isOver) {
+      pill.className = "badge b-danger";
+      pill.textContent = `Vượt HĐ ${fmtVndShort(newPaid - totalVal)} · BR-FIN-01 sẽ chặn`;
+    } else if (newPaid === totalVal) {
+      pill.className = "badge b-ok";
+      pill.textContent = "Giải ngân hoàn tất 100%";
+    } else if (addAmt > 0) {
+      pill.className = "badge b-ok";
+      pill.textContent = `Hợp lệ · Còn lại ${fmtVndShort(totalVal - newPaid)}`;
+    } else {
+      pill.className = "badge b-info";
+      pill.textContent = `Còn có thể giải ngân ${fmtVndShort(totalVal - oldPaid)}`;
+    }
+
+    document.getElementById("dgStatOld").textContent = fmtVndShort(oldPaid);
+    document.getElementById("dgStatAdd").textContent = "+" + fmtVndShort(addAmt);
+    const addCard = document.getElementById("dgStatAddCard");
+    addCard.classList.toggle("over-hl", isOver);
+    addCard.classList.toggle("add-hl", !isOver);
+    document.getElementById("dgStatTotal").textContent = `${fmtVndShort(newPaid)} / ${fmtVndShort(totalVal)}`;
+
+    const nextPayId = getNextId("pm_payment", "payment_id", 6);
+    const sql = addAmt > 0
+      ? `INSERT INTO pm_payment (payment_id, contract_id, paid_date, amount, document_id)\nVALUES (${nextPayId}, ${activeContractInfo.contract_id}, ${sqlStr(todayIso())}, ${addAmt}, NULL);`
+      : "-- Lướt bánh xe ở trên để chọn số tiền cộng thêm (> 0 VND)";
+    document.getElementById("disburseSqlPreview").textContent = sql;
+  }
+
+  function submitDisbursement() {
+    if (!activeContractInfo) return;
+    const errEl = document.getElementById("disburseError");
+    errEl.classList.remove("show");
+    const addAmt = getSelectedWheelAmount();
+    if (addAmt <= 0) {
+      errEl.textContent = "Hãy lướt bánh xe chọn số tiền cộng thêm lớn hơn 0 VND.";
+      errEl.classList.add("show");
+      playErrorKnock();
+      return;
+    }
+
+    const nextPayId = getNextId("pm_payment", "payment_id", 6);
+    const sql = `INSERT INTO pm_payment (payment_id, contract_id, paid_date, amount, document_id) VALUES (${nextPayId}, ${activeContractInfo.contract_id}, ${sqlStr(todayIso())}, ${addAmt}, NULL);`;
+
+    if (sqliteDb) {
+      try {
+        sqliteDb.run("PRAGMA foreign_keys = ON;");
+        sqliteDb.run(sql);
+        refreshAppDataFromSqlite(false);
+        markDbModified(true);
+      } catch (e) {
+        errEl.textContent = `SQLite Trigger đã chặn: ${e.message}`;
+        errEl.classList.add("show");
+        playErrorKnock();
+        return;
+      }
+    } else {
+      if (Number(activeContractInfo.paid) + addAmt > Number(activeContractInfo.value)) {
+        errEl.textContent = "SQLite Trigger đã chặn: BR-FIN-01: tong thanh toan vuot gia tri hop dong";
+        errEl.classList.add("show");
+        playErrorKnock();
+        return;
+      }
+      const fb = FALLBACK_CONTRACTS.find(c => c.contract_id === activeContractInfo.contract_id);
+      if (fb) fb.paid += addAmt;
+      const proj = appData.executive.find(p => p["Mã dự án"] === activeContractInfo.project_code);
+      if (proj) {
+        proj["Đã giải ngân (VND)"] = Number(proj["Đã giải ngân (VND)"] || 0) + addAmt;
+        const tot = Number(proj["Tổng giá trị HĐ (VND)"] || 0);
+        proj["Tỷ lệ giải ngân (%)"] = tot > 0 ? Number(((100 * proj["Đã giải ngân (VND)"]) / tot).toFixed(1)) : 0;
+      }
+      renderKPIs();
+      renderChartsAndTables();
+      markDbModified(true);
+    }
+
+    const pCode = activeContractInfo.project_code;
+    const cCode = activeContractInfo.contract_code;
+    closeDisburseModal();
+    playChime();
+    showAppToast(
+      `Đã giải ngân thêm ${fmtVndShort(addAmt)} cho ${pCode}!`,
+      `Ghi nhận đợt thanh toán mới vào hợp đồng ${cCode} và tự động cập nhật biểu đồ, tỷ lệ giải ngân.`,
+      `<button class="clicky-btn secondary sm" onclick="openDisburseModal('${pCode}')">Giải ngân tiếp</button>`
+    );
   }
 
   /* =========================================================================
@@ -3896,7 +5449,110 @@
     });
   }
 
-  function refreshAppDataFromSqlite() {
+  function loadHistoricalResolvedFromSqlite(db) {
+    const items = [];
+    try {
+      // 1. Late-but-completed milestones
+      const lateMs = queryToObjects(db, `
+        SELECT m.milestone_id, m.project_id, p.project_code, m.milestone_name, m.plan_start, m.plan_end, m.actual_start, m.actual_end
+        FROM pm_milestone m JOIN pm_project p USING(project_id)
+        WHERE m.actual_end IS NOT NULL AND m.actual_end > m.plan_end
+        ORDER BY m.actual_end DESC;
+      `);
+      lateMs.forEach(m => {
+        items.push({
+          id: `hist_ms_${m.milestone_id}`,
+          dedupeKey: `ms_${m.milestone_id}`,
+          kind: "MỐC TRỄ HẠN",
+          projectCode: m.project_code,
+          title: m.milestone_name,
+          party: "Phòng QLDA / Nhà thầu",
+          solvedDate: m.actual_end,
+          note: `Đã hoàn thành thực tế ngày ${m.actual_end} (hạn kế hoạch ${m.plan_end}).`,
+          triggerNote: null,
+          tableName: "pm_milestone",
+          beforeRow: { milestone_id: m.milestone_id, project_id: m.project_id, milestone_name: m.milestone_name, plan_end: m.plan_end, actual_start: m.actual_start, actual_end: null },
+          afterRow:  { milestone_id: m.milestone_id, project_id: m.project_id, milestone_name: m.milestone_name, plan_end: m.plan_end, actual_start: m.actual_start, actual_end: m.actual_end },
+          changedCols: ["actual_end"],
+          extraInsert: null,
+          sql: `UPDATE pm_milestone SET actual_end = ${sqlStr(m.actual_end)} WHERE milestone_id = ${m.milestone_id};`,
+          undoSql: `UPDATE pm_milestone SET actual_end = NULL WHERE milestone_id = ${m.milestone_id};`
+        });
+      });
+
+      // 2. Resolved issues with their triggering pm_issue_update audit row
+      const resIss = queryToObjects(db, `
+        SELECT i.issue_id, i.project_id, p.project_code, i.content, COALESCE(i.related_party, 'Nội bộ FTU') AS party, i.raised_at, i.status,
+               u.issue_update_id, u.updated_at, u.action, u.status_after
+        FROM pm_project_issue i
+        JOIN pm_project p USING(project_id)
+        LEFT JOIN pm_issue_update u ON u.issue_id = i.issue_id AND u.status_after = 'RESOLVED'
+        WHERE i.status = 'RESOLVED'
+        ORDER BY COALESCE(u.updated_at, i.raised_at) DESC;
+      `);
+      resIss.forEach(i => {
+        const sDate = i.updated_at || i.raised_at;
+        items.push({
+          id: `hist_iss_${i.issue_id}`,
+          dedupeKey: `iss_${i.issue_id}`,
+          kind: "VẤN ĐỀ CHƯA XỬ LÝ",
+          projectCode: i.project_code,
+          title: i.content,
+          party: i.party,
+          solvedDate: sDate,
+          note: i.action || "Đã xử lý hoàn tất",
+          triggerNote: "Trigger trg_issue_sync tự đồng bộ status → RESOLVED",
+          tableName: "pm_project_issue",
+          beforeRow: { issue_id: i.issue_id, project_id: i.project_id, content: i.content, related_party: i.party, raised_at: i.raised_at, status: "OPEN" },
+          afterRow:  { issue_id: i.issue_id, project_id: i.project_id, content: i.content, related_party: i.party, raised_at: i.raised_at, status: "RESOLVED" },
+          changedCols: ["status"],
+          extraInsert: i.issue_update_id ? { tableName: "pm_issue_update", row: { issue_update_id: i.issue_update_id, issue_id: i.issue_id, updated_at: i.updated_at, action: i.action, status_after: i.status_after } } : null,
+          sql: i.issue_update_id
+            ? `INSERT INTO pm_issue_update (issue_update_id, issue_id, updated_at, updated_by, action, status_after) VALUES (${i.issue_update_id}, ${i.issue_id}, ${sqlStr(i.updated_at)}, 1, ${sqlStr(i.action)}, 'RESOLVED');`
+            : `UPDATE pm_project_issue SET status = 'RESOLVED' WHERE issue_id = ${i.issue_id};`,
+          undoSql: i.issue_update_id
+            ? `BEGIN TRANSACTION; DELETE FROM pm_issue_update WHERE issue_update_id = ${i.issue_update_id}; UPDATE pm_project_issue SET status = 'OPEN' WHERE issue_id = ${i.issue_id}; COMMIT;`
+            : `UPDATE pm_project_issue SET status = 'OPEN' WHERE issue_id = ${i.issue_id};`
+        });
+      });
+
+      // 3. Approved external agency submissions
+      const resSub = queryToObjects(db, `
+        SELECT s.submission_id, p.project_code, s.submission_code, s.submitted_at, s.result, s.decided_at, s.result_note, a.agency_name
+        FROM pm_project_submission s
+        JOIN pm_external_agency a ON a.agency_id = s.to_agency_id
+        JOIN pm_project_dossier_version dv USING(version_id)
+        JOIN pm_project_dossier d USING(dossier_id)
+        JOIN pm_project p USING(project_id)
+        WHERE s.result IS NOT NULL
+        ORDER BY s.decided_at DESC;
+      `);
+      resSub.forEach(s => {
+        items.push({
+          id: `hist_sub_${s.submission_id}`,
+          dedupeKey: `sub_${s.submission_id}`,
+          kind: "THẨM ĐỊNH BÊN NGOÀI",
+          projectCode: s.project_code,
+          title: `${s.submission_code} - ${s.result_note || "Hồ sơ thẩm định bên ngoài"}`,
+          party: s.agency_name,
+          solvedDate: s.decided_at || s.submitted_at,
+          note: s.result_note || "Đã có kết quả thẩm định",
+          triggerNote: null,
+          tableName: "pm_project_submission",
+          beforeRow: { submission_id: s.submission_id, submission_code: s.submission_code, submitted_at: s.submitted_at, result: null, decided_at: null, result_note: "Đang chờ kết quả thẩm định" },
+          afterRow:  { submission_id: s.submission_id, submission_code: s.submission_code, submitted_at: s.submitted_at, result: s.result, decided_at: s.decided_at, result_note: s.result_note },
+          changedCols: ["result", "decided_at", "result_note"],
+          extraInsert: null,
+          sql: `UPDATE pm_project_submission SET result = ${sqlStr(s.result)}, decided_at = ${sqlStr(s.decided_at)}, result_note = ${sqlStr(s.result_note)} WHERE submission_id = ${s.submission_id};`,
+          undoSql: `UPDATE pm_project_submission SET result = NULL, decided_at = NULL, result_note = 'Đang chờ kết quả thẩm định' WHERE submission_id = ${s.submission_id};`
+        });
+      });
+    } catch (_) {}
+    items.sort((a, b) => String(b.solvedDate).localeCompare(String(a.solvedDate)));
+    return items;
+  }
+
+  function refreshAppDataFromSqlite(reloadHistory = true) {
     if (!sqliteDb) return;
     const schemaObjs = queryToObjects(sqliteDb, "SELECT name, type FROM sqlite_master WHERE type IN ('view','table') AND name NOT LIKE 'sqlite_%' ORDER BY CASE type WHEN 'view' THEN 0 ELSE 1 END, name;");
     const rawBns = queryToObjects(sqliteDb, "SELECT * FROM v_bottleneck_alert;");
@@ -3907,6 +5563,7 @@
       funding: queryToObjects(sqliteDb, `SELECT p.project_code AS "Mã dự án", f.source_type AS "Loại nguồn vốn", COALESCE(s.sponsor_name,'-') AS "Tên nhà tài trợ", f.amount AS "Số tiền tài trợ", f.currency AS "Loại tiền" FROM pm_project_funding f JOIN pm_project p USING(project_id) LEFT JOIN pm_sponsor s USING(sponsor_id);`),
       schema: schemaObjs
     };
+    if (reloadHistory) resolvedHistory = loadHistoricalResolvedFromSqlite(sqliteDb);
     renderKPIs();
     renderChartsAndTables();
     selectBuilding(selectedCode, false);
@@ -3933,6 +5590,7 @@
       await loadSqliteBuffer(new Uint8Array(originalDbBytes), originalDbName, false);
     } else {
       appData = structuredClone(DEFAULT_DATA);
+      resolvedHistory = structuredClone(FALLBACK_RESOLVED_HISTORY);
       renderKPIs();
       renderChartsAndTables();
       selectBuilding("DA-2026-004", false);
