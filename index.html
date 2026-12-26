@@ -1895,6 +1895,118 @@
     .ios-quick-chip.ok-chip { border-color: rgb(22 163 74 / 0.35); color: var(--ok); }
     .ios-quick-chip.warn-chip { border-color: rgb(220 38 38 / 0.35); color: var(--danger); }
 
+    /* STATUS TRANSITION STEPPER & CONDITION CHECKLIST */
+    .status-stepper {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .status-step-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 6px;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: border-color 0.15s, background 0.15s, transform 0.08s;
+    }
+    [data-theme="dark"] .status-step-btn { background: var(--surface-3); }
+    .status-step-btn:hover { border-color: var(--ftu-red); }
+    .status-step-btn:active { transform: scale(0.97); }
+    .status-step-btn .st-stage {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border-subtle);
+    }
+    .status-step-btn .st-code { font-size: 11px; font-weight: 800; margin-top: 2px; }
+    .status-step-btn .st-name { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+    .status-step-btn.is-current {
+      border-color: var(--ftu-gold);
+      background: var(--warn-bg);
+    }
+    .status-step-btn.is-current .st-stage { background: var(--ftu-gold); color: oklch(0.20 0.04 75); border-color: transparent; }
+    .status-step-btn.is-target {
+      border-color: var(--ftu-red);
+      background: color-mix(in oklch, var(--ftu-red) 10%, var(--surface));
+      box-shadow: inset 0 0 0 1px rgb(163 29 36 / 0.25);
+    }
+    .status-step-btn.is-target .st-stage { background: var(--ftu-red); color: #FFFFFF; border-color: transparent; }
+    .cond-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    [data-theme="dark"] .cond-list { background: var(--surface-3); }
+    .cond-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 9px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    [data-theme="dark"] .cond-item { background: var(--surface-2); }
+    .cond-left { display: flex; align-items: flex-start; gap: 8px; }
+    .cond-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+    .cond-dot.pass { background: var(--ok); }
+    .cond-dot.fail { background: var(--danger); }
+    .cond-dot.warn { background: var(--warn); }
+    .cond-check-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--ok-bg);
+      border: 1px solid rgb(22 163 74 / 0.25);
+      font-size: 12px;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .cond-check-box input { margin-top: 2px; accent-color: var(--ok); width: 15px; height: 15px; cursor: pointer; }
+    .status-btn-inline {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 99px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .status-btn-inline:hover { border-color: var(--ftu-red); background: var(--surface-hover); }
+    @media (max-width: 640px) {
+      .status-stepper { grid-template-columns: repeat(2, 1fr); }
+    }
+
     /* GLOBAL FLOATING TOAST */
     .app-toast {
       position: fixed;
@@ -2488,7 +2600,10 @@
       <div class="card">
         <div class="card-head">
           <h2>Vòng đời dự án P1 – P4</h2>
-          <span class="tag">40 bảng pm_* · 15 Trigger</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="tag">40 bảng pm_* · 15 Trigger</span>
+            <button class="clicky-btn secondary sm" onclick="openStatusModal()">Chuyển trạng thái dự án</button>
+          </div>
         </div>
         <div class="carousel-mask">
           <div class="flow-node active" onclick="selectStage('P1', this)">
@@ -2961,6 +3076,72 @@
         <button class="clicky-btn ok" onclick="submitDisbursement()">
           <svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
           Xác nhận giải ngân
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= VISUAL MODAL 5: CHUYỂN TRẠNG THÁI DỰ ÁN (P1 -> P4 + DIFF SQL) ================= -->
+<div class="modal-overlay" id="statusModal" onclick="if(event.target === this) closeStatusModal()">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="statusModalTitle">
+    <div class="modal-head">
+      <h3 id="statusModalTitle">
+        <svg class="ico ico-bold" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        Chuyển trạng thái dự án
+      </h3>
+      <button class="spotlight-close" style="position:static;" onclick="closeStatusModal()" title="Đóng (Esc)">
+        <svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-field">
+        <label for="stProjectSel">Chọn dự án</label>
+        <select id="stProjectSel" class="form-select" onchange="onStatusProjectChange()"></select>
+      </div>
+
+      <div>
+        <div class="form-section-title" style="margin-bottom:8px;">Chọn trạng thái đích (P1 → P4)</div>
+        <div class="status-stepper" id="statusStepper"></div>
+      </div>
+
+      <div>
+        <div class="form-section-title" style="margin-bottom:8px;">Kiểm tra điều kiện chuyển trạng thái trực tiếp từ CSDL</div>
+        <div class="cond-list" id="statusCondList"></div>
+      </div>
+
+      <label class="cond-check-box" id="stAutoCeremonyWrap" style="display:none;">
+        <input type="checkbox" id="stAutoCeremony" onchange="refreshStatusPreview()" />
+        <span><strong>Tự động lập biên bản Nghiệm thu (PASS) &amp; Bàn giao kèm theo</strong> nếu dự án chưa có — để đáp ứng đủ điều kiện Trigger <code>BR-P4-06</code> khi đóng dự án (bỏ chọn để thử nghiệm Trigger chặn đóng sớm!).</span>
+      </label>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="stDate">Ngày chuyển trạng thái</label>
+          <input id="stDate" class="form-input" type="date" onchange="refreshStatusPreview()" />
+        </div>
+        <div class="form-field">
+          <label for="stNote">Ghi chú lịch sử (pm_project_status_history)</label>
+          <input id="stNote" class="form-input" type="text" placeholder="VD: Hoàn tất đấu thầu, chuyển sang triển khai" oninput="this.dataset.touched='1'; refreshStatusPreview()" />
+        </div>
+      </div>
+
+      <button type="button" class="sql-preview-toggle" onclick="toggleSqlPreview('statusSqlPreview')">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Xem lệnh SQL sẽ thực thi
+      </button>
+      <pre class="sql-preview-box" id="statusSqlPreview"></pre>
+      <div class="form-error" id="statusError"></div>
+    </div>
+
+    <div class="modal-foot">
+      <span class="form-hint" id="statusFooterHint">Trigger <strong>trg_status_sync</strong> tự đồng bộ sang <code>fact_request</code></span>
+      <div style="display:flex;gap:8px;">
+        <button class="clicky-btn secondary" onclick="closeStatusModal()">Hủy</button>
+        <button class="clicky-btn ok" id="btnSubmitStatus" onclick="submitStatusChange()">
+          <svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          Xác nhận chuyển trạng thái
         </button>
       </div>
     </div>
@@ -3760,6 +3941,7 @@
       closeSolveModal();
       closeDiffModal();
       closeDisburseModal();
+      closeStatusModal();
       clearLinkedHighlight(false);
     }
   });
@@ -3909,8 +4091,8 @@
             : `<div class="alert-inline ok">Dự án ổn định, không có mốc trễ hay hồ sơ tồn đọng.</div>`}
           <div class="inspector-actions">
             <button class="clicky-btn secondary" onclick="closeSpotlight()">Đóng</button>
+            <button class="clicky-btn secondary sm" onclick="closeSpotlight(); openStatusModal('${chosenProj["Mã dự án"]}')">Chuyển trạng thái</button>
             ${Number(chosenProj["Tổng giá trị HĐ (VND)"] || 0) > 0 ? `<button class="clicky-btn ok sm" onclick="closeSpotlight(); openDisburseModal('${chosenProj["Mã dự án"]}')">+ Giải ngân</button>` : ""}
-            <button class="clicky-btn gold" onclick="closeSpotlight(); openAddProjectModal('${bKey}')">+ Thêm dự án tại đây</button>
             <button class="clicky-btn primary" onclick="closeSpotlight(); openProjectSql('${chosenProj["Mã dự án"]}')">Xem trong SQL</button>
           </div>
         `;
@@ -4235,7 +4417,7 @@
         <td class="clickable-row" onclick="jumpToMapBuilding('${r["Mã dự án"]}')" title="Bấm để định vị trên bản đồ FTU"><strong>${escHtml(r["Mã dự án"])}</strong></td>
         <td class="clickable-row" onclick="jumpToMapBuilding('${r["Mã dự án"]}')">${escHtml(r["Tên dự án"])}</td>
         <td>${escHtml(r["Đơn vị thụ hưởng"])}</td>
-        <td><span class="badge ${r["Trạng thái"]==='CLOSED'?'b-ok':'b-info'}">${escHtml(r["Trạng thái"])}</span></td>
+        <td><button class="status-btn-inline" onclick="openStatusModal('${r["Mã dự án"]}')" title="Bấm để chuyển trạng thái dự án"><span class="badge ${r["Trạng thái"]==='CLOSED'?'b-ok':'b-info'}">${escHtml(r["Trạng thái"])}</span><span>Đổi</span></button></td>
         <td class="num">${fmt(r["Tổng giá trị HĐ (VND)"])}</td><td class="num">${fmt(r["Đã giải ngân (VND)"])}</td>
         <td class="center"><strong>${r["Tỷ lệ giải ngân (%)"]}%</strong></td>
         <td class="center">${Number(r["Tổng giá trị HĐ (VND)"] || 0) > 0
@@ -5401,6 +5583,446 @@
       `Ghi nhận đợt thanh toán mới vào hợp đồng ${cCode} và tự động cập nhật biểu đồ, tỷ lệ giải ngân.`,
       `<button class="clicky-btn secondary sm" onclick="openDisburseModal('${pCode}')">Giải ngân tiếp</button>`
     );
+  }
+
+  /* =========================================================================
+     5C. PROJECT STATUS TRANSITION ENGINE (P1 -> P4 + LIVE TRIGGERS + DIFF)
+     ========================================================================= */
+  const STATUS_STEPS = [
+    { code: "FORMED",    stage: "P1", name: "Hình thành" },
+    { code: "PREPARING", stage: "P2", name: "Chuẩn bị HS" },
+    { code: "EXECUTING", stage: "P3", name: "Triển khai" },
+    { code: "ACCEPTING", stage: "P4", name: "Nghiệm thu" },
+    { code: "CLOSED",    stage: "P4", name: "Đã đóng" }
+  ];
+
+  let stActiveProject = null;
+  let stTargetCode = "ACCEPTING";
+  let stLastEval = null;
+  let statusDiffHistory = {};
+
+  function getProjectDbStats(projCode) {
+    if (sqliteDb) {
+      const pRow = queryToObjects(sqliteDb, `
+        SELECT p.project_id, p.project_code, p.request_id, p.proposal_id, p.project_name, f.status, f.unit_id, f.opened_at, f.closed_at
+        FROM pm_project p JOIN fact_request f USING(request_id)
+        WHERE p.project_code = ${sqlStr(projCode)} LIMIT 1;
+      `)[0];
+      if (!pRow) return null;
+      const pid = pRow.project_id;
+      const cnt = (q) => { const r = sqliteDb.exec(q); return r.length ? Number(r[0].values[0][0]) : 0; };
+      return {
+        ...pRow,
+        approvedReviews: cnt(`SELECT COUNT(*) FROM pm_proposal_review WHERE proposal_id = ${pRow.proposal_id} AND result = 'APPROVED';`),
+        classifications: cnt(`SELECT COUNT(*) FROM pm_project_classification WHERE project_id = ${pid};`),
+        dossiers: cnt(`SELECT COUNT(*) FROM pm_project_dossier WHERE project_id = ${pid};`),
+        pendingSubs: cnt(`SELECT COUNT(*) FROM pm_project_submission s JOIN pm_project_dossier_version dv USING(version_id) JOIN pm_project_dossier d USING(dossier_id) WHERE d.project_id = ${pid} AND s.to_agency_id IS NOT NULL AND s.result IS NULL;`),
+        contracts: cnt(`SELECT COUNT(*) FROM pm_contract c JOIN pm_selection_attempt sa USING(attempt_id) JOIN pm_procurement_package pk USING(package_id) JOIN pm_procurement_plan pl USING(plan_id) WHERE pl.project_id = ${pid};`),
+        overdueMilestones: cnt(`SELECT COUNT(*) FROM pm_milestone WHERE project_id = ${pid} AND actual_end IS NULL AND plan_end < date('now');`),
+        openIssues: cnt(`SELECT COUNT(*) FROM pm_project_issue WHERE project_id = ${pid} AND status <> 'RESOLVED';`),
+        acceptances: cnt(`SELECT COUNT(*) FROM pm_acceptance WHERE project_id = ${pid};`),
+        handovers: cnt(`SELECT COUNT(*) FROM pm_handover WHERE project_id = ${pid};`),
+        openDefects: cnt(`SELECT COUNT(*) FROM pm_defect d JOIN pm_acceptance a USING(acceptance_id) WHERE a.project_id = ${pid} AND d.status = 'OPEN';`),
+        failNoDefect: cnt(`SELECT COUNT(*) FROM pm_acceptance a WHERE a.project_id = ${pid} AND a.result = 'FAIL' AND NOT EXISTS (SELECT 1 FROM pm_defect d WHERE d.acceptance_id = a.acceptance_id);`),
+        isClosedRow: cnt(`SELECT COUNT(*) FROM pm_project_closure WHERE project_id = ${pid};`)
+      };
+    }
+
+    const ex = appData.executive.find(r => r["Mã dự án"] === projCode);
+    if (!ex) return null;
+    const isClosed = ex["Trạng thái"] === "CLOSED";
+    return {
+      project_id: appData.executive.indexOf(ex) + 1,
+      project_code: projCode,
+      request_id: appData.executive.indexOf(ex) + 1,
+      unit_id: 2,
+      project_name: ex["Tên dự án"],
+      status: ex["Trạng thái"],
+      opened_at: "2026-04-13",
+      closed_at: isClosed ? "2026-12-20" : null,
+      approvedReviews: 1,
+      classifications: 1,
+      dossiers: 1,
+      pendingSubs: Number(ex["Chờ thẩm định ngoài"] || 0),
+      contracts: Number(ex["Tổng giá trị HĐ (VND)"] || 0) > 0 ? 1 : 0,
+      overdueMilestones: Number(ex["Mốc trễ hạn"] || 0),
+      openIssues: Number(ex["Vấn đề chưa xong"] || 0),
+      acceptances: isClosed || projCode === "DA-2026-002" ? 1 : 0,
+      handovers: isClosed || projCode === "DA-2026-002" ? 1 : 0,
+      openDefects: 0,
+      failNoDefect: 0,
+      isClosedRow: isClosed ? 1 : 0
+    };
+  }
+
+  function evaluateStatusConditions(stats, target) {
+    const conds = [];
+    const autoCeremony = document.getElementById("stAutoCeremony")?.checked;
+
+    if (target === "FORMED") {
+      conds.push({ ok: stats.approvedReviews > 0, hard: true, label: "Đề xuất đã được Ban Giám hiệu phê duyệt (APPROVED)", rule: "BR-P1-10 · trg_project_approved", detail: `${stats.approvedReviews} quyết định duyệt` });
+      conds.push({ ok: true, hard: false, label: "Đã ghi nhận đơn vị thụ hưởng (BENEFICIARY)", rule: "BR-P1-04 · trg_project_beneficiary", detail: "Tự động đồng bộ" });
+    } else if (target === "PREPARING") {
+      conds.push({ ok: stats.approvedReviews > 0, hard: true, label: "Dự án đã hình thành hợp lệ từ giai đoạn P1", rule: "P1 → P2", detail: "Đạt" });
+      conds.push({ ok: stats.classifications > 0, hard: false, label: "Đã phân loại tính chất, quy mô & nhóm dự án", rule: "pm_project_classification", detail: `${stats.classifications} bản ghi` });
+    } else if (target === "EXECUTING") {
+      conds.push({ ok: stats.pendingSubs === 0, hard: false, label: "Không còn hồ sơ chờ thẩm định cơ quan bên ngoài", rule: "pm_project_submission · Q3", detail: stats.pendingSubs === 0 ? "Đã hoàn tất" : `Còn ${stats.pendingSubs} hồ sơ chờ` });
+      conds.push({ ok: stats.contracts > 0, hard: false, label: "Đã chọn nhà thầu trúng & ký Hợp đồng triển khai", rule: "BR-P31-04 & BR-P31-08", detail: `${stats.contracts} hợp đồng` });
+    } else if (target === "ACCEPTING") {
+      conds.push({ ok: stats.contracts > 0, hard: false, label: "Dự án đã có hợp đồng triển khai (P3)", rule: "pm_contract", detail: `${stats.contracts} hợp đồng` });
+      conds.push({ ok: stats.overdueMilestones === 0, hard: false, label: "Hoàn thành các mốc tiến độ (không còn mốc trễ hạn)", rule: "pm_milestone · O8", detail: stats.overdueMilestones === 0 ? "Không có mốc trễ" : `Còn ${stats.overdueMilestones} mốc trễ` });
+      conds.push({ ok: stats.openIssues === 0, hard: false, label: "Các vấn đề phát sinh đã được xử lý (RESOLVED)", rule: "pm_project_issue", detail: stats.openIssues === 0 ? "Đã xong hết" : `Còn ${stats.openIssues} vấn đề mở` });
+    } else if (target === "CLOSED") {
+      const accOk = stats.acceptances > 0 || !!autoCeremony;
+      const handOk = stats.handovers > 0 || !!autoCeremony;
+      conds.push({ ok: accOk, hard: true, label: "Có ít nhất 1 biên bản Nghiệm thu (pm_acceptance)", rule: "BR-P4-06 · trg_close_check", detail: stats.acceptances > 0 ? `${stats.acceptances} biên bản` : (autoCeremony ? "Sẽ tự tạo kèm (PASS)" : "Chưa có (Trigger sẽ chặn!)") });
+      conds.push({ ok: handOk, hard: true, label: "Có ít nhất 1 biên bản Bàn giao (pm_handover)", rule: "BR-P4-06 · trg_close_check", detail: stats.handovers > 0 ? `${stats.handovers} biên bản` : (autoCeremony ? "Sẽ tự tạo kèm" : "Chưa có (Trigger sẽ chặn!)") });
+      conds.push({ ok: stats.openDefects === 0, hard: true, label: "Không còn tồn tại / khiếm khuyết đang mở (pm_defect)", rule: "BR-P4-06 · trg_defect_fixed", detail: stats.openDefects === 0 ? "0 tồn tại mở" : `Còn ${stats.openDefects} tồn tại OPEN` });
+      conds.push({ ok: stats.failNoDefect === 0, hard: true, label: "Không có biên bản FAIL chưa lập danh mục tồn tại", rule: "BR-P4-06", detail: "Đạt" });
+      conds.push({ ok: true, hard: true, label: "Hồ sơ đã lưu trữ đầy đủ (records_archived = 1)", rule: "CHECK · trg_closed", detail: "Tự đồng bộ closed_at" });
+    }
+
+    const hardBlocked = conds.some(c => c.hard && !c.ok);
+    const needAutoCeremony = target === "CLOSED" && (stats.acceptances === 0 || stats.handovers === 0) && stats.isClosedRow === 0;
+    return { conds, hardBlocked, needAutoCeremony };
+  }
+
+  function openStatusModal(preselectCode = null) {
+    const sel = document.getElementById("stProjectSel");
+    sel.innerHTML = appData.executive.map(p => `<option value="${escHtml(p["Mã dự án"])}">${escHtml(p["Mã dự án"])} (${escHtml(p["Trạng thái"])}) · ${escHtml(p["Tên dự án"])}</option>`).join("");
+    if (preselectCode && appData.executive.some(p => p["Mã dự án"] === preselectCode)) {
+      sel.value = preselectCode;
+    } else if (appData.executive.some(p => p["Mã dự án"] === "DA-2026-004")) {
+      sel.value = "DA-2026-004";
+    }
+    document.getElementById("stDate").value = todayIso();
+    document.getElementById("stAutoCeremony").checked = false;
+    delete document.getElementById("stNote").dataset.touched;
+    document.getElementById("statusError").classList.remove("show");
+    document.getElementById("statusSqlPreview").classList.remove("open");
+    onStatusProjectChange();
+    document.getElementById("statusModal").classList.add("open");
+    playChime();
+  }
+
+  function closeStatusModal() {
+    document.getElementById("statusModal").classList.remove("open");
+  }
+
+  function onStatusProjectChange() {
+    const code = document.getElementById("stProjectSel").value;
+    stActiveProject = getProjectDbStats(code);
+    if (!stActiveProject) return;
+    document.getElementById("stAutoCeremony").checked = false;
+    delete document.getElementById("stNote").dataset.touched;
+    document.getElementById("statusError").classList.remove("show");
+
+    const curIdx = STATUS_STEPS.findIndex(s => s.code === stActiveProject.status);
+    stTargetCode = curIdx >= 0 && curIdx < STATUS_STEPS.length - 1 ? STATUS_STEPS[curIdx + 1].code : stActiveProject.status;
+    renderStatusStepper();
+    refreshStatusPreview();
+  }
+
+  function selectTargetStatus(code) {
+    stTargetCode = code;
+    document.getElementById("statusError").classList.remove("show");
+    renderStatusStepper();
+    refreshStatusPreview();
+  }
+
+  function renderStatusStepper() {
+    if (!stActiveProject) return;
+    document.getElementById("statusStepper").innerHTML = STATUS_STEPS.map(s => {
+      const isCur = s.code === stActiveProject.status;
+      const isTgt = s.code === stTargetCode;
+      return `<button type="button" class="status-step-btn ${isCur ? "is-current" : ""} ${isTgt && !isCur ? "is-target" : ""}" onclick="selectTargetStatus('${s.code}')">
+        <span class="st-stage">${s.stage}${isCur ? " · Hiện tại" : ""}</span>
+        <span class="st-code">${s.code}</span>
+        <span class="st-name">${s.name}</span>
+      </button>`;
+    }).join("");
+  }
+
+  function buildStatusChangeSql() {
+    if (!stActiveProject) return "";
+    const pid = stActiveProject.project_id;
+    const dt = document.getElementById("stDate").value || todayIso();
+    const note = document.getElementById("stNote").value.trim() || `Chuyển trạng thái sang ${stTargetCode}`;
+    const histId = getNextId("pm_project_status_history", "history_id", 6);
+    const autoCer = document.getElementById("stAutoCeremony").checked;
+
+    if (stTargetCode === "CLOSED" && stActiveProject.isClosedRow === 0) {
+      const lines = ["PRAGMA foreign_keys = ON;", "BEGIN TRANSACTION;"];
+      if (autoCer && stActiveProject.acceptances === 0) {
+        const accId = getNextId("pm_acceptance", "acceptance_id", 5);
+        lines.push(`INSERT INTO pm_acceptance (acceptance_id, project_id, scope, accepted_date, result) VALUES (${accId}, ${pid}, 'Nghiệm thu tổng thể toàn bộ hạng mục', ${sqlStr(dt)}, 'PASS');`);
+      }
+      if (autoCer && stActiveProject.handovers === 0) {
+        const hId = getNextId("pm_handover", "handover_id", 4);
+        lines.push(`INSERT INTO pm_handover (handover_id, project_id, scope, unit_id, handover_date) VALUES (${hId}, ${pid}, 'Bàn giao đưa vào sử dụng cho đơn vị thụ hưởng', ${stActiveProject.unit_id || 2}, ${sqlStr(dt)});`);
+      }
+      lines.push(
+        `INSERT INTO pm_project_closure (project_id, closed_date, completion_status, records_archived) VALUES (${pid}, ${sqlStr(dt)}, 'Hoàn thành', 1);`,
+        `INSERT INTO pm_project_status_history (history_id, project_id, status_code, changed_at, changed_by, note) VALUES (${histId}, ${pid}, 'CLOSED', ${sqlStr(dt)}, 1, ${sqlStr(note)});`,
+        "COMMIT;"
+      );
+      return lines.join("\n");
+    }
+
+    return `INSERT INTO pm_project_status_history (history_id, project_id, status_code, changed_at, changed_by, note)\nVALUES (${histId}, ${pid}, ${sqlStr(stTargetCode)}, ${sqlStr(dt)}, 1, ${sqlStr(note)});`;
+  }
+
+  function refreshStatusPreview() {
+    if (!stActiveProject) return;
+    stLastEval = evaluateStatusConditions(stActiveProject, stTargetCode);
+
+    document.getElementById("statusCondList").innerHTML = stLastEval.conds.map(c => {
+      const dotCls = c.ok ? "pass" : (c.hard ? "fail" : "warn");
+      const bCls = c.ok ? "b-ok" : (c.hard ? "b-danger" : "b-warn");
+      return `<div class="cond-item">
+        <div class="cond-left">
+          <span class="cond-dot ${dotCls}"></span>
+          <div>
+            <div style="font-weight:700;">${escHtml(c.label)}</div>
+            <div style="font-size:11px;color:var(--muted);"><code>${escHtml(c.rule)}</code></div>
+          </div>
+        </div>
+        <span class="badge ${bCls}">${escHtml(c.detail)}</span>
+      </div>`;
+    }).join("");
+
+    document.getElementById("stAutoCeremonyWrap").style.display = stLastEval.needAutoCeremony ? "flex" : "none";
+
+    const btn = document.getElementById("btnSubmitStatus");
+    if (stTargetCode === stActiveProject.status) {
+      btn.textContent = "Đang ở trạng thái này";
+      btn.disabled = true;
+      btn.style.opacity = "0.5";
+    } else if (stTargetCode === "CLOSED" && stLastEval.hardBlocked) {
+      btn.disabled = false;
+      btn.style.opacity = "1";
+      btn.innerHTML = `<svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Thử đóng (Test BR-P4-06)`;
+    } else {
+      btn.disabled = false;
+      btn.style.opacity = "1";
+      btn.innerHTML = `<svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg> Xác nhận chuyển → ${stTargetCode}`;
+    }
+
+    const defaultNoteMap = {
+      FORMED: "Đưa về giai đoạn hình thành",
+      PREPARING: "Bắt đầu khảo sát & lập hồ sơ dự án (P2)",
+      EXECUTING: "Đã ký hợp đồng, chuyển sang triển khai (P3)",
+      ACCEPTING: "Hoàn thành triển khai, chuyển sang nghiệm thu (P4)",
+      CLOSED: "Hoàn tất nghiệm thu, bàn giao và đóng dự án"
+    };
+    const noteInput = document.getElementById("stNote");
+    if (!noteInput.dataset.touched) noteInput.value = defaultNoteMap[stTargetCode] || "";
+
+    document.getElementById("statusFooterHint").innerHTML = stTargetCode === "CLOSED"
+      ? "Kích hoạt 3 Trigger: <strong>trg_close_check</strong>, <strong>trg_closed</strong> &amp; <strong>trg_status_sync</strong>"
+      : "Trigger <strong>trg_status_sync</strong> tự đồng bộ sang <code>fact_request</code>";
+    document.getElementById("statusSqlPreview").textContent = buildStatusChangeSql();
+  }
+
+  function submitStatusChange() {
+    if (!stActiveProject || stTargetCode === stActiveProject.status) return;
+    const errEl = document.getElementById("statusError");
+    errEl.classList.remove("show");
+
+    const pCode = stActiveProject.project_code;
+    const pid = stActiveProject.project_id;
+    const reqId = stActiveProject.request_id;
+    const oldStatus = stActiveProject.status;
+    const newStatus = stTargetCode;
+    const dt = document.getElementById("stDate").value || todayIso();
+    const note = document.getElementById("stNote").value.trim() || `Chuyển trạng thái sang ${newStatus}`;
+    const autoCer = document.getElementById("stAutoCeremony").checked;
+
+    const histId = getNextId("pm_project_status_history", "history_id", 6);
+    const accId = getNextId("pm_acceptance", "acceptance_id", 5);
+    const handId = getNextId("pm_handover", "handover_id", 4);
+    const addedAcc = newStatus === "CLOSED" && stActiveProject.isClosedRow === 0 && autoCer && stActiveProject.acceptances === 0;
+    const addedHand = newStatus === "CLOSED" && stActiveProject.isClosedRow === 0 && autoCer && stActiveProject.handovers === 0;
+    const addedClosure = newStatus === "CLOSED" && stActiveProject.isClosedRow === 0;
+
+    const sql = buildStatusChangeSql();
+    let beforeRow = null, afterRow = null, extraInsert = null, undoSql = "";
+
+    if (sqliteDb) {
+      try {
+        sqliteDb.run("PRAGMA foreign_keys = ON;");
+        beforeRow = queryToObjects(sqliteDb, `SELECT request_id, unit_id, type, status, opened_at, closed_at FROM fact_request WHERE request_id = ${reqId};`)[0];
+
+        sqliteDb.run(sql);
+
+        afterRow = queryToObjects(sqliteDb, `SELECT request_id, unit_id, type, status, opened_at, closed_at FROM fact_request WHERE request_id = ${reqId};`)[0];
+        const histRow = queryToObjects(sqliteDb, `SELECT history_id, project_id, status_code, changed_at, note FROM pm_project_status_history WHERE history_id = ${histId};`)[0];
+        if (histRow) extraInsert = { tableName: "pm_project_status_history", row: histRow };
+
+        const undoParts = ["BEGIN TRANSACTION;", `DELETE FROM pm_project_status_history WHERE history_id = ${histId};`];
+        if (addedClosure) undoParts.push(`DELETE FROM pm_project_closure WHERE project_id = ${pid};`);
+        if (addedHand) undoParts.push(`DELETE FROM pm_handover WHERE handover_id = ${handId};`);
+        if (addedAcc) undoParts.push(`DELETE FROM pm_acceptance WHERE acceptance_id = ${accId};`);
+        undoParts.push(`UPDATE fact_request SET status = ${sqlStr(beforeRow.status)}, closed_at = ${sqlNullable(beforeRow.closed_at)} WHERE request_id = ${reqId};`, "COMMIT;");
+        undoSql = undoParts.join(" ");
+
+        refreshAppDataFromSqlite(false);
+        markDbModified(true);
+      } catch (e) {
+        try { sqliteDb.run("ROLLBACK;"); } catch (_) {}
+        errEl.textContent = `SQLite Trigger đã chặn: ${e.message}`;
+        errEl.classList.add("show");
+        playErrorKnock();
+        return;
+      }
+    } else {
+      if (newStatus === "CLOSED" && stLastEval?.hardBlocked) {
+        errEl.textContent = "SQLite Trigger đã chặn: BR-P4-06: chua du dieu kien dong (thiếu biên bản nghiệm thu hoặc bàn giao)";
+        errEl.classList.add("show");
+        playErrorKnock();
+        return;
+      }
+      beforeRow = { request_id: reqId, unit_id: stActiveProject.unit_id, type: "pm_project", status: oldStatus, opened_at: stActiveProject.opened_at, closed_at: stActiveProject.closed_at };
+      afterRow = { request_id: reqId, unit_id: stActiveProject.unit_id, type: "pm_project", status: newStatus, opened_at: stActiveProject.opened_at, closed_at: newStatus === "CLOSED" ? dt : stActiveProject.closed_at };
+      extraInsert = { tableName: "pm_project_status_history", row: { history_id: histId, project_id: pid, status_code: newStatus, changed_at: dt, note } };
+      const ex = appData.executive.find(r => r["Mã dự án"] === pCode);
+      if (ex) ex["Trạng thái"] = newStatus;
+      renderKPIs();
+      renderChartsAndTables();
+      markDbModified(true);
+    }
+
+    const diffId = "st_diff_" + Date.now();
+    const changedCols = Object.keys(afterRow || {}).filter(k => String(beforeRow?.[k]) !== String(afterRow?.[k]));
+    const triggerNote = newStatus === "CLOSED"
+      ? "Trigger trg_close_check + trg_closed + trg_status_sync"
+      : "Trigger trg_status_sync tự đồng bộ fact_request.status";
+
+    statusDiffHistory[diffId] = {
+      id: diffId,
+      kind: `CHUYỂN TRẠNG THÁI (${oldStatus} → ${newStatus})`,
+      projectCode: pCode,
+      title: `${pCode} · ${stActiveProject.project_name}`,
+      solvedDate: dt,
+      note,
+      triggerNote,
+      tableName: "fact_request",
+      beforeRow,
+      afterRow,
+      changedCols,
+      extraInsert,
+      sql,
+      undoSql,
+      oldStatus
+    };
+
+    closeStatusModal();
+    openStatusDiffModal(diffId);
+  }
+
+  function openStatusDiffModal(diffId) {
+    const item = statusDiffHistory[diffId];
+    if (!item) return;
+    const changedSet = new Set(item.changedCols || []);
+    const fmtChipVal = (v) => v === null || v === undefined ? "NULL" : String(v);
+    const chipsHtml = (item.changedCols || []).map(col => `
+      <span class="diff-chip">
+        <code>${escHtml(col)}</code>:
+        <span class="old-v">${escHtml(fmtChipVal(item.beforeRow?.[col]))}</span>
+        <span>→</span>
+        <span class="new-v">${escHtml(fmtChipVal(item.afterRow?.[col]))}</span>
+      </span>
+    `).join("");
+
+    document.getElementById("diffModalTitle").innerHTML = `
+      <svg class="ico ico-bold" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+      Trước / Sau chuyển trạng thái: ${escHtml(item.projectCode)}
+    `;
+
+    let extraHtml = "";
+    if (item.extraInsert && item.extraInsert.row) {
+      const allCols = new Set(Object.keys(item.extraInsert.row));
+      extraHtml = `
+        <div class="diff-panel">
+          <div class="diff-panel-head after">
+            <span>Bản ghi mới chèn · ${escHtml(item.extraInsert.tableName)}</span>
+            <span>Kích hoạt Trigger trg_status_sync</span>
+          </div>
+          ${renderDiffTableHtml(item.extraInsert.row, allCols, "diff-cell-after")}
+        </div>
+      `;
+    }
+
+    document.getElementById("diffModalBody").innerHTML = `
+      <div class="diff-meta-bar">
+        <div>
+          <span class="badge b-ok"><span class="sev-dot"></span>${escHtml(item.kind)}</span>
+          <strong style="margin-left:6px;">${escHtml(item.title)}</strong>
+          <div style="color:var(--muted);font-size:12px;margin-top:3px;">Ghi chú: ${escHtml(item.note)} · Ngày: <strong>${escHtml(item.solvedDate)}</strong></div>
+        </div>
+        <span class="badge b-info">${escHtml(item.triggerNote)}</span>
+      </div>
+
+      ${chipsHtml ? `<div class="diff-change-summary">${chipsHtml}</div>` : ""}
+
+      <div class="diff-stack">
+        <div class="diff-panel">
+          <div class="diff-panel-head before">
+            <span>Trước khi chuyển · Bảng ${escHtml(item.tableName)}</span>
+            <span>Giá trị cũ (tô đậm)</span>
+          </div>
+          ${renderDiffTableHtml(item.beforeRow, changedSet, "diff-cell-before")}
+        </div>
+
+        <div class="diff-panel">
+          <div class="diff-panel-head after">
+            <span>Sau khi chuyển · Bảng ${escHtml(item.tableName)}</span>
+            <span>Giá trị mới (tô đậm)</span>
+          </div>
+          ${renderDiffTableHtml(item.afterRow, changedSet, "diff-cell-after")}
+        </div>
+
+        ${extraHtml}
+      </div>
+
+      <button type="button" class="sql-preview-toggle" onclick="toggleSqlPreview('diffSqlBox')">
+        <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Xem lệnh SQL đã thực thi
+      </button>
+      <pre class="sql-preview-box open" id="diffSqlBox">${escHtml(item.sql)}</pre>
+    `;
+
+    document.getElementById("diffUndoBtn").onclick = () => { closeDiffModal(); undoStatusChange(diffId); };
+    document.getElementById("diffLocateBtn").onclick = () => { closeDiffModal(); jumpToMapBuilding(item.projectCode); };
+    document.getElementById("diffModal").classList.add("open");
+    playChime();
+  }
+
+  function undoStatusChange(diffId) {
+    const item = statusDiffHistory[diffId];
+    if (!item) return;
+    if (sqliteDb && item.undoSql) {
+      try {
+        sqliteDb.run("PRAGMA foreign_keys = ON;");
+        sqliteDb.run(item.undoSql);
+        refreshAppDataFromSqlite(false);
+        markDbModified(true);
+      } catch (e) {
+        try { sqliteDb.run("ROLLBACK;"); } catch (_) {}
+        playErrorKnock();
+        alert("Không thể hoàn tác trạng thái: " + e.message);
+        return;
+      }
+    } else {
+      const ex = appData.executive.find(r => r["Mã dự án"] === item.projectCode);
+      if (ex) ex["Trạng thái"] = item.oldStatus;
+      renderKPIs();
+      renderChartsAndTables();
+      markDbModified(true);
+    }
+    delete statusDiffHistory[diffId];
+    playChime();
+    showAppToast(`Đã hoàn tác trạng thái của ${item.projectCode}!`, `Dự án đã trở lại trạng thái ${item.oldStatus} như trước đó.`);
   }
 
   /* =========================================================================
