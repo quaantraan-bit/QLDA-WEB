@@ -1327,6 +1327,7 @@
       flex-direction: column;
       gap: 12px;
     }
+    .modal-body > * { flex-shrink: 0; }
     .modal-foot {
       display: flex;
       align-items: center;
@@ -1406,15 +1407,20 @@
     }
     .sql-preview-box {
       display: none;
+      flex-shrink: 0;
+      width: 100%;
+      margin: 0;
       background: oklch(0.16 0.02 258);
       color: oklch(0.95 0.01 255);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-family: Consolas, monospace;
-      font-size: 11.5px;
-      line-height: 1.48;
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-family: Consolas, "Fira Code", monospace;
+      font-size: 12px;
+      line-height: 1.58;
       white-space: pre-wrap;
-      max-height: 180px;
+      word-break: break-word;
+      min-height: 92px;
+      max-height: 280px;
       overflow-y: auto;
       border: 1px solid var(--border);
     }
