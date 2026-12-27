@@ -2825,9 +2825,12 @@
               <button class="preset-chip" onclick="runPreset(&quot;SELECT 'O8' AS 'Mã', project_id AS 'ID dự án', milestone_name AS 'Mốc trễ hạn', plan_end AS 'Hạn kế hoạch' FROM pm_milestone WHERE actual_end IS NULL AND plan_end < date('now');&quot;)">O8 Mốc trễ VJCBI</button>
               <button class="preset-chip" onclick="runPreset(&quot;SELECT 'Q3' AS 'Mã', s.submission_code AS 'Lần trình', p.project_code AS 'Dự án', a.agency_name AS 'Cơ quan', COALESCE(s.result,'ĐANG CHỜ') AS 'Kết quả' FROM pm_project_submission s JOIN pm_external_agency a ON a.agency_id=s.to_agency_id JOIN pm_project_dossier_version v USING(version_id) JOIN pm_project_dossier d USING(dossier_id) JOIN pm_project p USING(project_id);&quot;)">Q3 Thẩm định ngoài</button>
               <button class="preset-chip" onclick="runPreset(&quot;SELECT c.contract_code AS 'Hợp đồng', c.value AS 'Giá trị', COALESCE(SUM(y.amount),0) AS 'Đã trả', c.value-COALESCE(SUM(y.amount),0) AS 'Còn lại' FROM pm_contract c LEFT JOIN pm_payment y USING(contract_id) GROUP BY c.contract_id;&quot;)">O15 Thanh toán</button>
-              <button class="preset-chip danger" onclick="runPreset(&quot;INSERT INTO pm_payment VALUES (99, 4, '2026-12-26', 2500000000, NULL);&quot;)">Test BR-FIN-01</button>
-              <button class="preset-chip danger" onclick="runPreset(&quot;INSERT INTO pm_project_closure VALUES (4, '2026-12-26', 'Đóng sớm', 1, NULL);&quot;)">Test BR-P4-06</button>
-              <button class="preset-chip danger" onclick="runPreset(&quot;INSERT INTO pm_project_issue VALUES (99, 1, 'Test khóa', NULL, NULL, '2026-12-26', 'OPEN');&quot;)">Test BR-P4-07</button>
+              <button class="preset-chip" onclick="runPreset('SELECT * FROM pm_schema_migration;')">Nhật ký Migration</button>
+              <button class="preset-chip danger" onclick="runPreset(&quot;INSERT INTO pm_payment VALUES (99, 4, '2026-12-27', 2500000000, NULL);&quot;)">Test BR-FIN-01 (Vượt HĐ)</button>
+              <button class="preset-chip danger" onclick="runPreset(&quot;UPDATE pm_contract SET value = 500000000 WHERE contract_id = 4;&quot;)">Test BR-FIN-01 (Hạ HĐ)</button>
+              <button class="preset-chip danger" onclick="runPreset(&quot;INSERT INTO pm_project_closure VALUES (4, '2026-12-27', 'Đóng sớm', 1, NULL);&quot;)">Test BR-P4-06 (Đóng sớm)</button>
+              <button class="preset-chip danger" onclick="runPreset(&quot;INSERT INTO pm_project_status_history VALUES (99, 4, 'CLOSED', '2026-12-27', 1, 'Thử lách luật đóng');&quot;)">Test chặn lách CLOSED</button>
+              <button class="preset-chip danger" onclick="runPreset(&quot;INSERT INTO pm_project_issue VALUES (99, 1, 'Test khóa', NULL, NULL, '2026-12-27', 'OPEN');&quot;)">Test BR-P4-07 (Khóa CLOSED)</button>
             </div>
 
             <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
@@ -3602,7 +3605,7 @@
      ========================================================================= */
   const DEFAULT_DATA = {
     executive: [
-      { "Mã dự án": "DA-2026-001", "Tên dự án": "Phần mềm quản lý thư viện", "Đơn vị thụ hưởng": "Thư viện", "Trạng thái": "CLOSED", "Ngưỡng giá trị": "100 triệu - 1 tỷ", "Tổng giá trị HĐ (VND)": 780000000, "Đã giải ngân (VND)": 0, "Tỷ lệ giải ngân (%)": 0.0, "Mốc trễ hạn": 0, "Vấn đề chưa xong": 0, "Chờ thẩm định ngoài": 0 },
+      { "Mã dự án": "DA-2026-001", "Tên dự án": "Phần mềm quản lý thư viện", "Đơn vị thụ hưởng": "Thư viện", "Trạng thái": "CLOSED", "Ngưỡng giá trị": "100 triệu - 1 tỷ", "Tổng giá trị HĐ (VND)": 780000000, "Đã giải ngân (VND)": 780000000, "Tỷ lệ giải ngân (%)": 100.0, "Mốc trễ hạn": 0, "Vấn đề chưa xong": 0, "Chờ thẩm định ngoài": 0 },
       { "Mã dự án": "DA-2026-002", "Tên dự án": "Dự án nâng cao năng lực quản lý & nhân sự (FCB)", "Đơn vị thụ hưởng": "Phòng Tổ chức - Nhân sự", "Trạng thái": "EXECUTING", "Ngưỡng giá trị": "Ngoại tệ / theo tài trợ", "Tổng giá trị HĐ (VND)": 880000000, "Đã giải ngân (VND)": 440000000, "Tỷ lệ giải ngân (%)": 50.0, "Mốc trễ hạn": 0, "Vấn đề chưa xong": 1, "Chờ thẩm định ngoài": 0 },
       { "Mã dự án": "DA-2026-003", "Tên dự án": "Nâng cấp mạng không dây & kênh thuê riêng FTU", "Đơn vị thụ hưởng": "Trung tâm CNTT", "Trạng thái": "CLOSED", "Ngưỡng giá trị": "1 - 20 tỷ", "Tổng giá trị HĐ (VND)": 2100000000, "Đã giải ngân (VND)": 2100000000, "Tỷ lệ giải ngân (%)": 100.0, "Mốc trễ hạn": 0, "Vấn đề chưa xong": 0, "Chờ thẩm định ngoài": 0 },
       { "Mã dự án": "DA-2026-004", "Tên dự án": "Cải tạo cơ sở vật chất & thiết bị tòa nhà VJCBI – FTU", "Đơn vị thụ hưởng": "Trường Kinh doanh & Sáng tạo Việt - Nhật (VJCBI)", "Trạng thái": "EXECUTING", "Ngưỡng giá trị": "1 - 20 tỷ", "Tổng giá trị HĐ (VND)": 4250000000, "Đã giải ngân (VND)": 1430000000, "Tỷ lệ giải ngân (%)": 33.6, "Mốc trễ hạn": 1, "Vấn đề chưa xong": 1, "Chờ thẩm định ngoài": 1 }
@@ -3639,7 +3642,7 @@
       { name: "pm_procurement_package", type: "table" }, { name: "pm_contract", type: "table" }, { name: "pm_payment", type: "table" },
       { name: "pm_milestone", type: "table" }, { name: "pm_project_issue", type: "table" }, { name: "pm_acceptance", type: "table" },
       { name: "pm_defect", type: "table" }, { name: "pm_handover", type: "table" }, { name: "pm_project_closure", type: "table" },
-      { name: "pm_regulation", type: "table" }
+      { name: "pm_regulation", type: "table" }, { name: "pm_schema_migration", type: "table" }
     ]
   };
 
@@ -5352,7 +5355,7 @@
   let activeContractInfo = null;
 
   const FALLBACK_CONTRACTS = [
-    { contract_id: 1, contract_code: "HD-2026-001", project_code: "DA-2026-001", contractor_name: "Công ty mẫu", value: 780000000, paid: 0 },
+    { contract_id: 1, contract_code: "HD-2026-001", project_code: "DA-2026-001", contractor_name: "Công ty mẫu", value: 780000000, paid: 780000000 },
     { contract_id: 3, contract_code: "HD-2026-003", project_code: "DA-2026-002", contractor_name: "Đơn vị đào tạo mẫu", value: 880000000, paid: 440000000 },
     { contract_id: 2, contract_code: "HD-2026-002", project_code: "DA-2026-003", contractor_name: "Nhà thầu thiết bị mẫu", value: 2100000000, paid: 2100000000 },
     { contract_id: 4, contract_code: "HD-2026-004", project_code: "DA-2026-004", contractor_name: "Công ty CP Xây dựng & Cải tạo mẫu", value: 3100000000, paid: 930000000 },
@@ -5953,7 +5956,7 @@
     if (!noteInput.dataset.touched) noteInput.value = defaultNoteMap[stTargetCode] || "";
 
     document.getElementById("statusFooterHint").innerHTML = stTargetCode === "CLOSED"
-      ? "Kích hoạt 3 Trigger: <strong>trg_close_check</strong>, <strong>trg_closed</strong> &amp; <strong>trg_status_sync</strong>"
+      ? "Kích hoạt 4 Trigger: <strong>trg_close_check</strong>, <strong>trg_status_closed_guard</strong>, <strong>trg_closed</strong> &amp; <strong>trg_status_sync</strong>"
       : "Trigger <strong>trg_status_sync</strong> tự đồng bộ sang <code>fact_request</code>";
     document.getElementById("statusSqlPreview").textContent = buildStatusChangeSql();
   }
@@ -6383,7 +6386,7 @@
     const cols = rows.length ? Object.keys(rows[0]).filter(k => !k.startsWith("_")) : ["Thông báo"];
     const vals = rows.length ? rows.map(r => cols.map(c => r[c])) : [["Không có dữ liệu"]];
     playChime();
-    renderTableResult(cols, vals, "0.2", "chế độ xem trước — nạp file .db để chạy toàn bộ 45 bảng & Trigger");
+    renderTableResult(cols, vals, "0.2", "chế độ xem trước — nạp file .db để chạy toàn bộ 46 bảng & 21 Trigger");
     return true;
   }
 
@@ -6396,7 +6399,7 @@
     if (!sqliteDb) {
       if (tryOfflinePreview(sql)) return;
       playErrorKnock();
-      document.getElementById("sqlBanner").innerHTML = `<div class="result-banner err">Chưa nạp file .db thật. Hãy bấm "Nạp file .db" ở góc trên phải để chạy truy vấn trực tiếp trên 45 bảng và kiểm thử Trigger.</div>`;
+      document.getElementById("sqlBanner").innerHTML = `<div class="result-banner err">Chưa nạp file .db thật. Hãy bấm "Nạp file .db" ở góc trên phải để chạy truy vấn trực tiếp trên 46 bảng và kiểm thử 21 Trigger.</div>`;
       return;
     }
 
