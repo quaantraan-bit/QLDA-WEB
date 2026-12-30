@@ -1391,6 +1391,43 @@
       pointer-events: auto;
     }
     #diffModal, #resubmitModal, #inspectModal { z-index: 70; }
+    #erdPopupModal { z-index: 78; }
+    .modal-box.erd-popup-box {
+      width: min(1200px, 95vw);
+      max-width: 1200px;
+      height: min(86dvh, 780px);
+      max-height: 92dvh;
+      padding: 14px 16px;
+    }
+    .erd-popup-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 10px 0 6px;
+    }
+    .erd-host,
+    .erd-mount-box {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .erd-popup-host {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .erd-popup-host .erd-toolbar {
+      padding: 8px 12px;
+    }
     .modal-box {
       width: 100%;
       max-width: 680px;
@@ -2229,14 +2266,51 @@
 
     .result-banner {
       margin-top: 10px;
-      padding: 10px 13px;
+      padding: 9px 13px;
       border-radius: var(--r-panel-in);
       font-family: Consolas, monospace;
       font-size: 12px;
       font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
-    .result-banner.ok { background: var(--ok-bg); color: var(--ok); }
+    .result-banner-msg { flex: 1 1 260px; min-width: 0; line-height: 1.45; }
+    .result-banner.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid rgb(22 163 74 / 0.25); }
     .result-banner.err { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
+
+    .erd-jump-btn {
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 9px;
+      border: 1px solid rgb(0 0 0 / 0.14);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      box-shadow: 0 2px 0 rgb(0 0 0 / 0.10);
+      transition: transform 0.08s ease, border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .erd-jump-btn:hover {
+      border-color: var(--ftu-red);
+      color: var(--ftu-red);
+      transform: translateY(-1px);
+    }
+    .erd-jump-btn:active { transform: translateY(1px); box-shadow: none; }
+    :root[data-theme="dark"] .erd-jump-btn {
+      background: oklch(0.24 0.015 260);
+      border-color: rgb(255 255 255 / 0.16);
+      color: var(--text);
+    }
+    :root[data-theme="dark"] .erd-jump-btn:hover { border-color: var(--ftu-gold); color: var(--ftu-gold); }
 
     /* STAGE 1: STRESS TEST SUITE, CONTRACT AMENDMENT (M003) & Q12 LEGAL SIMULATOR */
     .stress-summary-bar {
@@ -3026,6 +3100,543 @@
       font-size: 11.5px;
     }
     .a4-sign-space { height: 54px; }
+
+    /* =====================================================================
+       INFINITE INTERACTIVE ERD WHITEBOARD & SQL SUB-TABS
+       ===================================================================== */
+    .sql-subtabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 6px 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .sql-subtab-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .sql-subtab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.14s ease;
+    }
+    .sql-subtab-btn:hover { background: var(--surface-2); color: var(--text); }
+    .sql-subtab-btn.active {
+      background: var(--ftu-red);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgb(155 28 36 / 0.28);
+    }
+    .sql-subtab-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 99px;
+      background: rgb(0 0 0 / 0.08);
+      color: inherit;
+    }
+    .sql-subtab-btn.active .sql-subtab-badge { background: rgb(255 255 255 / 0.22); color: #FFFFFF; }
+
+    .sql-subpanel { display: none; flex-direction: column; gap: 14px; }
+    .sql-subpanel.active { display: flex; }
+
+    /* Infinite Whiteboard Container (Reference Eraser/Miro Style) */
+    .erd-card {
+      padding: 0 !important;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: calc(100dvh - 168px);
+      min-height: 620px;
+      position: relative;
+    }
+    .erd-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      z-index: 15;
+    }
+    .erd-toolbar-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .erd-toolbar-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .erd-search-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .erd-search-wrap svg {
+      position: absolute;
+      left: 9px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .erd-search-input {
+      width: 190px;
+      padding: 6px 10px 6px 28px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s ease, width 0.2s ease;
+    }
+    .erd-search-input:focus { border-color: var(--ftu-red); width: 220px; background: var(--surface); }
+
+    .erd-zone-pills { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+    .erd-zone-pill {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 99px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+    .erd-zone-pill:hover { border-color: var(--border-strong); background: var(--surface-hover); color: var(--text); }
+    .erd-zone-pill.active { background: var(--text); color: var(--surface); border-color: var(--text); }
+    .erd-zone-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Infinite Pan & Zoom Dot-Grid Viewport */
+    .erd-viewport {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      background-color: #FAFBFD;
+      background-image: radial-gradient(circle, rgb(15 23 42 / 0.13) 1.15px, transparent 1.15px);
+      background-size: 22px 22px;
+    }
+    .erd-viewport.panning { cursor: grabbing; }
+    :root[data-theme="dark"] .erd-viewport {
+      background-color: oklch(0.165 0.012 260);
+      background-image: radial-gradient(circle, rgb(255 255 255 / 0.12) 1.15px, transparent 1.15px);
+    }
+
+    .erd-world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    /* Subtle Zone Backdrop Labels on Whiteboard */
+    .erd-zones-layer { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 1; }
+    .erd-zone-box {
+      position: absolute;
+      border-radius: 22px;
+      border: 1.5px dashed rgb(15 23 42 / 0.10);
+      background: rgb(255 255 255 / 0.35);
+      transition: opacity 0.22s ease;
+    }
+    :root[data-theme="dark"] .erd-zone-box {
+      border-color: rgb(255 255 255 / 0.10);
+      background: rgb(255 255 255 / 0.02);
+    }
+    .erd-world.erd-dimmed .erd-zone-box { opacity: 0.22; }
+    .erd-zone-label {
+      position: absolute;
+      top: -13px;
+      left: 16px;
+      padding: 3px 11px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.25px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgb(0 0 0 / 0.04);
+    }
+
+    /* SVG Connectors Layer */
+    .erd-edges-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .erd-edge-group { transition: opacity 0.2s ease; }
+    .erd-edge-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 14;
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+    .erd-edge-path {
+      fill: none;
+      stroke: #334155;
+      stroke-width: 1.55;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.18s ease, stroke-width 0.18s ease, opacity 0.2s ease;
+    }
+    .erd-edge-mark {
+      fill: none;
+      stroke: #334155;
+      stroke-width: 1.55;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.18s ease, stroke-width 0.18s ease;
+    }
+    :root[data-theme="dark"] .erd-edge-path,
+    :root[data-theme="dark"] .erd-edge-mark { stroke: #94A3B8; }
+
+    .erd-edge-group.is-hub { opacity: 0.22; }
+    .erd-viewport.hide-hub-edges .erd-edge-group.is-hub:not(.edge-lit) { opacity: 0; pointer-events: none; }
+    .erd-viewport.hide-hub-edges .erd-edge-group.is-hub:not(.edge-lit) .erd-edge-hit { pointer-events: none; }
+
+    .erd-world.erd-dimmed .erd-edge-group:not(.edge-lit) { opacity: 0.05 !important; }
+    .erd-edge-group.edge-lit { opacity: 1 !important; }
+    .erd-edge-group.edge-lit .erd-edge-path {
+      stroke: #B91C1C;
+      stroke-width: 2.4;
+      filter: drop-shadow(0 0 4px rgb(185 28 28 / 0.28));
+    }
+    .erd-edge-group.edge-lit .erd-edge-mark { stroke: #B91C1C; stroke-width: 2.2; }
+    :root[data-theme="dark"] .erd-edge-group.edge-lit .erd-edge-path {
+      stroke: #F59E0B;
+      filter: drop-shadow(0 0 5px rgb(245 158 11 / 0.45));
+    }
+    :root[data-theme="dark"] .erd-edge-group.edge-lit .erd-edge-mark { stroke: #F59E0B; }
+
+    .erd-edge-flow {
+      fill: none;
+      stroke: #FFFFFF;
+      stroke-width: 1.5;
+      stroke-dasharray: 5 11;
+      stroke-linecap: round;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .erd-edge-group.edge-lit .erd-edge-flow {
+      opacity: 0.72;
+      animation: erdFlowDash 1.15s linear infinite;
+    }
+    @keyframes erdFlowDash {
+      from { stroke-dashoffset: 32; }
+      to   { stroke-dashoffset: 0; }
+    }
+    .erd-edge-group.edge-hover .erd-edge-path,
+    .erd-edge-group.edge-hover .erd-edge-mark {
+      stroke: #2563EB !important;
+      stroke-width: 2.6 !important;
+      opacity: 1 !important;
+    }
+
+    /* Entity Cards (Exact Eraser / Reference Card Aesthetic!) */
+    .erd-nodes-layer { position: absolute; top: 0; left: 0; z-index: 8; }
+    .erd-node {
+      position: absolute;
+      width: 258px;
+      border-radius: 13px;
+      background: #FFFFFF;
+      border: 1.5px solid #93C5FD;
+      box-shadow: 0 4px 14px rgb(15 23 42 / 0.07), 0 1px 2px rgb(15 23 42 / 0.05);
+      overflow: hidden;
+      transition: opacity 0.22s ease, box-shadow 0.2s ease, filter 0.22s ease;
+      cursor: pointer;
+    }
+    :root[data-theme="dark"] .erd-node {
+      background: oklch(0.22 0.015 260);
+      box-shadow: 0 6px 20px rgb(0 0 0 / 0.34);
+    }
+    .erd-node:hover {
+      box-shadow: 0 10px 24px rgb(15 23 42 / 0.12);
+      z-index: 14;
+    }
+    .erd-node.dragging {
+      cursor: grabbing;
+      box-shadow: 0 18px 38px rgb(15 23 42 / 0.20);
+      z-index: 30 !important;
+      transition: none;
+    }
+
+    /* Pastel Color Domains matching uploaded reference */
+    .erd-node[data-domain="core"] { border-color: #7DAEF7; }
+    .erd-node[data-domain="core"] .erd-node-head { background: #DCEBFF; border-bottom-color: #BFDBFE; }
+    .erd-node[data-domain="p1"]   { border-color: #A78BFA; }
+    .erd-node[data-domain="p1"]   .erd-node-head { background: #EAE2FF; border-bottom-color: #DDD6FE; }
+    .erd-node[data-domain="p2"]   { border-color: #38BDF8; }
+    .erd-node[data-domain="p2"]   .erd-node-head { background: #DCF2FE; border-bottom-color: #BAE6FD; }
+    .erd-node[data-domain="p3"]   { border-color: #4ADE9B; }
+    .erd-node[data-domain="p3"]   .erd-node-head { background: #D3F5E4; border-bottom-color: #A7F3D0; }
+    .erd-node[data-domain="p4"]   { border-color: #EAB06A; }
+    .erd-node[data-domain="p4"]   .erd-node-head { background: #FCEAD2; border-bottom-color: #FDE68A; }
+    .erd-node[data-domain="ext"]  { border-color: #F4728A; }
+    .erd-node[data-domain="ext"]  .erd-node-head { background: #FFE2E8; border-bottom-color: #FECDD3; }
+
+    :root[data-theme="dark"] .erd-node[data-domain="core"] .erd-node-head { background: oklch(0.30 0.06 255); border-bottom-color: rgb(147 197 253 / 0.25); }
+    :root[data-theme="dark"] .erd-node[data-domain="p1"]   .erd-node-head { background: oklch(0.30 0.07 295); border-bottom-color: rgb(196 181 253 / 0.25); }
+    :root[data-theme="dark"] .erd-node[data-domain="p2"]   .erd-node-head { background: oklch(0.29 0.06 225); border-bottom-color: rgb(125 211 252 / 0.25); }
+    :root[data-theme="dark"] .erd-node[data-domain="p3"]   .erd-node-head { background: oklch(0.29 0.06 160); border-bottom-color: rgb(110 231 183 / 0.25); }
+    :root[data-theme="dark"] .erd-node[data-domain="p4"]   .erd-node-head { background: oklch(0.31 0.06 70);  border-bottom-color: rgb(252 211 77 / 0.25); }
+    :root[data-theme="dark"] .erd-node[data-domain="ext"]  .erd-node-head { background: oklch(0.30 0.08 15);  border-bottom-color: rgb(253 164 175 / 0.25); }
+
+    /* Spotlight Lit vs Dimmed Entity States */
+    .erd-world.erd-dimmed .erd-node.is-dim {
+      opacity: 0.14;
+      filter: saturate(0.2);
+    }
+    .erd-world.erd-dimmed .erd-node.is-dim:hover {
+      opacity: 0.48;
+      filter: saturate(0.6);
+    }
+    .erd-node.is-lit {
+      opacity: 1 !important;
+      filter: none !important;
+      z-index: 22;
+      box-shadow: 0 0 0 3px rgb(185 28 28 / 0.28), 0 12px 28px rgb(15 23 42 / 0.16);
+    }
+    .erd-node.is-primary {
+      box-shadow: 0 0 0 3.5px #B91C1C, 0 14px 32px rgb(185 28 28 / 0.22);
+      z-index: 25;
+    }
+    :root[data-theme="dark"] .erd-node.is-lit {
+      box-shadow: 0 0 0 3px rgb(245 158 11 / 0.40), 0 14px 30px rgb(0 0 0 / 0.48);
+    }
+
+    .erd-node-head {
+      height: 36px;
+      padding: 0 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgb(0 0 0 / 0.08);
+      cursor: grab;
+    }
+    .erd-node.dragging .erd-node-head { cursor: grabbing; }
+    .erd-node-name {
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    :root[data-theme="dark"] .erd-node-name { color: #F8FAFC; }
+    .erd-node-head-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      color: #334155;
+    }
+    :root[data-theme="dark"] .erd-node-head-right { color: #CBD5E1; }
+    .erd-row-pill {
+      font-family: Consolas, monospace;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgb(255 255 255 / 0.65);
+      color: #334155;
+    }
+    :root[data-theme="dark"] .erd-row-pill { background: rgb(0 0 0 / 0.28); color: #E2E8F0; }
+
+    .erd-col-row {
+      height: 26px;
+      padding: 0 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgb(15 23 42 / 0.06);
+      font-size: 11.5px;
+      color: #1E293B;
+    }
+    .erd-col-row:last-child { border-bottom: none; }
+    :root[data-theme="dark"] .erd-col-row {
+      border-bottom-color: rgb(255 255 255 / 0.07);
+      color: #E2E8F0;
+    }
+    .erd-col-name {
+      font-family: "Be Vietnam Pro", system-ui, sans-serif;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .erd-col-row.is-pk .erd-col-name { font-weight: 700; }
+    .erd-col-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      font-family: Consolas, monospace;
+      font-size: 10.5px;
+      color: #64748B;
+    }
+    :root[data-theme="dark"] .erd-col-meta { color: #94A3B8; }
+    .erd-tag-pk { color: #C26B0A; font-weight: 800; font-size: 10.5px; }
+    .erd-tag-fk { color: #2563EB; font-weight: 800; font-size: 10.5px; }
+    :root[data-theme="dark"] .erd-tag-pk { color: #FBBF24; }
+    :root[data-theme="dark"] .erd-tag-fk { color: #60A5FA; }
+
+    .erd-more-row {
+      height: 24px;
+      padding: 0 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+      background: rgb(15 23 42 / 0.025);
+      border-top: 1px solid rgb(15 23 42 / 0.06);
+      cursor: pointer;
+    }
+    .erd-more-row:hover { color: var(--ftu-red); background: rgb(15 23 42 / 0.05); }
+    :root[data-theme="dark"] .erd-more-row { background: rgb(255 255 255 / 0.03); border-top-color: rgb(255 255 255 / 0.07); }
+
+    /* Floating Spotlight Pill inside Whiteboard */
+    .erd-spotlight-bar {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      max-width: calc(100% - 28px);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 8px 12px;
+      box-shadow: 0 12px 32px rgb(15 23 42 / 0.18);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .erd-spotlight-bar.show { display: flex; }
+    .erd-spot-chip {
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.12s ease, color 0.12s ease;
+    }
+    .erd-spot-chip:hover { border-color: var(--ftu-red); color: var(--ftu-red); }
+
+    /* Floating Zoom Controls & Legend */
+    .erd-zoom-dock {
+      position: absolute;
+      right: 14px;
+      bottom: 14px;
+      z-index: 35;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      box-shadow: 0 8px 22px rgb(15 23 42 / 0.12);
+    }
+    .erd-zoom-btn {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .erd-zoom-btn:hover { background: var(--surface-2); }
+    .erd-zoom-pct {
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 44px;
+      text-align: center;
+    }
+
+    .erd-legend-dock {
+      position: absolute;
+      left: 14px;
+      bottom: 14px;
+      z-index: 35;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 11px;
+      font-size: 11px;
+      color: var(--muted);
+      box-shadow: 0 8px 22px rgb(15 23 42 / 0.10);
+    }
+    .erd-legend-dock strong { color: var(--text); }
+
+    .erd-edge-tooltip {
+      position: fixed;
+      z-index: 95;
+      pointer-events: none;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: #0F172A;
+      color: #F8FAFC;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgb(0 0 0 / 0.28);
+      opacity: 0;
+      transition: opacity 0.12s ease;
+      white-space: nowrap;
+    }
+    .erd-edge-tooltip.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -3654,6 +4265,24 @@
 
     <!-- ========== VIEW 4: EXPERT SQL WORKBENCH ========== -->
     <section id="view-sql" class="view-panel">
+      <!-- SQL WORKBENCH SUB-TABS: EDITOR vs INFINITE ERD WHITEBOARD -->
+      <div class="sql-subtabs" role="tablist" aria-label="Chế độ SQL Workbench">
+        <div class="sql-subtab-pills">
+          <button type="button" class="sql-subtab-btn active" data-sqltab="editor" onclick="switchSqlSubtab('editor')">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Truy vấn SQL &amp; Kiểm thử
+          </button>
+          <button type="button" class="sql-subtab-btn" data-sqltab="erd" onclick="switchSqlSubtab('erd')">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="2" y="3" width="8" height="7" rx="1.5"/><rect x="14" y="3" width="8" height="7" rx="1.5"/><rect x="8" y="14" width="8" height="7" rx="1.5"/><path d="M10 6.5h4M18 10v2a2 2 0 0 1-2 2h-1M6 10v2a2 2 0 0 0 2 2h1"/></svg>
+            Whiteboard ERD
+            <span class="sql-subtab-badge" id="erdTabCountBadge">47 bảng</span>
+          </button>
+        </div>
+        <span style="font-size:11.5px;color:var(--muted);padding-right:6px;">Chạy lệnh SQL rồi bấm <strong>Xem ERD kết nối</strong> để làm sáng các bảng liên quan</span>
+      </div>
+
+      <!-- SUB-TAB 1: SQL EDITOR + STRESS TEST + X-RAY -->
+      <div id="sqlTabEditor" class="sql-subpanel active">
       <div class="card">
         <div class="card-head">
           <h2>SQL Workbench</h2>
@@ -3699,6 +4328,10 @@
               <button class="clicky-btn secondary" onclick="exportLastCsv()">
                 <svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                 Xuất CSV
+              </button>
+              <button type="button" class="clicky-btn gold" id="btnSqlErdBar" onclick="openCurrentOrLastSqlInErd()" title="Xem trực quan các bảng được kết nối bởi câu lệnh SQL trên Whiteboard ERD">
+                <svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><rect x="2" y="3" width="8" height="7" rx="1.5"/><rect x="14" y="3" width="8" height="7" rx="1.5"/><rect x="8" y="14" width="8" height="7" rx="1.5"/><path d="M10 6.5h4M18 10v2a2 2 0 0 1-2 2h-1M6 10v2a2 2 0 0 0 2 2h1"/></svg>
+                <span id="btnSqlErdBarLabel">Xem ERD câu lệnh này</span>
               </button>
               <span id="execTime" style="font-size:11.5px;color:var(--muted);font-weight:600;"></span>
             </div>
@@ -3767,7 +4400,68 @@
           <div style="font-size:12.5px;color:var(--muted);">Bấm vào bất kỳ bảng nào phía trên để soi cấu trúc cột, số dòng thực tế, quan hệ khóa ngoại đi/đến và các Trigger đang bảo vệ bảng đó.</div>
         </div>
       </div>
+      </div><!-- /#sqlTabEditor -->
+
+      <!-- SUB-TAB 2: INFINITE INTERACTIVE ERD WHITEBOARD -->
+      <div id="sqlTabErd" class="sql-subpanel">
+        <div class="card erd-card">
+          <div id="erdInlineHost" class="erd-host">
+            <div id="erdMountBox" class="erd-mount-box">
+              <div class="erd-toolbar">
+                <div class="erd-toolbar-left">
+                  <div class="erd-search-wrap">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" id="erdSearchInput" class="erd-search-input" placeholder="Tìm bảng (vd: pm_contract)..." oninput="onErdSearchInput()" onkeydown="if(event.key==='Enter'){event.preventDefault(); focusFirstErdSearchMatch();}" />
+                  </div>
+                  <div class="erd-zone-pills" id="erdZonePills">
+                    <button type="button" class="erd-zone-pill active" data-zone="all" onclick="focusErdZone('all', this)">Tất cả (47)</button>
+                    <button type="button" class="erd-zone-pill" data-zone="core" onclick="focusErdZone('core', this)"><span class="erd-zone-dot" style="background:#60A5FA;"></span>Lõi FTU</button>
+                    <button type="button" class="erd-zone-pill" data-zone="p1" onclick="focusErdZone('p1', this)"><span class="erd-zone-dot" style="background:#A78BFA;"></span>P1</button>
+                    <button type="button" class="erd-zone-pill" data-zone="p2" onclick="focusErdZone('p2', this)"><span class="erd-zone-dot" style="background:#38BDF8;"></span>P2</button>
+                    <button type="button" class="erd-zone-pill" data-zone="p3" onclick="focusErdZone('p3', this)"><span class="erd-zone-dot" style="background:#34D399;"></span>P3</button>
+                    <button type="button" class="erd-zone-pill" data-zone="p4" onclick="focusErdZone('p4', this)"><span class="erd-zone-dot" style="background:#F59E0B;"></span>P4 &amp; Đặc thù</button>
+                    <button type="button" class="erd-zone-pill" data-zone="ext" onclick="focusErdZone('ext', this)"><span class="erd-zone-dot" style="background:#FB7185;"></span>Danh mục &amp; M001–003</button>
+                  </div>
+                </div>
+                <div class="erd-toolbar-right">
+                  <button type="button" class="clicky-btn secondary sm" id="erdToggleHubBtn" onclick="toggleErdHubEdges()" title="Bật/tắt các đường nối dùng chung (core_person, core_unit, pm_document) ở chế độ xem tổng thể">
+                    Hiện dây chung
+                  </button>
+                  <button type="button" class="clicky-btn secondary sm" onclick="resetErdLayout()">Xếp lại bố cục</button>
+                </div>
+              </div>
+
+              <div class="erd-viewport hide-hub-edges" id="erdViewport">
+                <div class="erd-spotlight-bar" id="erdSpotlightBar"></div>
+
+                <div class="erd-world" id="erdWorld">
+                  <div class="erd-zones-layer" id="erdZonesLayer"></div>
+                  <svg class="erd-edges-svg" id="erdEdgesSvg" width="3200" height="2800"></svg>
+                  <div class="erd-nodes-layer" id="erdNodesLayer"></div>
+                </div>
+
+                <div class="erd-legend-dock">
+                  <span><strong>Kéo nền:</strong> Di chuyển</span>
+                  <span><strong>Cuộn chuột:</strong> Thu phóng</span>
+                  <span><strong>Kéo thẻ:</strong> Đổi vị trí</span>
+                  <span><strong>Bấm thẻ:</strong> Soi liên kết</span>
+                  <span><code style="color:#C26B0A;font-weight:800;">pk</code> Khóa chính · <code style="color:#2563EB;font-weight:800;">fk</code> Khóa ngoại · <strong>||—&lt;</strong> 1–N</span>
+                </div>
+
+                <div class="erd-zoom-dock">
+                  <button type="button" class="erd-zoom-btn" onclick="erdZoomStep(-0.15)" title="Thu nhỏ">−</button>
+                  <span class="erd-zoom-pct" id="erdZoomPct">62%</span>
+                  <button type="button" class="erd-zoom-btn" onclick="erdZoomStep(0.15)" title="Phóng to">+</button>
+                  <button type="button" class="erd-zoom-btn" onclick="erdFitAll()" title="Thu gọn vừa toàn bộ 47 bảng">Vừa màn hình</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div><!-- /#sqlTabErd -->
     </section>
+
+    <div class="erd-edge-tooltip" id="erdEdgeTooltip"></div>
 
     <footer style="text-align:center;font-size:11px;color:var(--muted);padding:2px 0 8px;">
       TINE313 Nhóm 12 · Đại học Ngoại thương · Lớp trực quan hóa đọc từ CSDL SQLite phục vụ thuyết trình demo.
@@ -3995,7 +4689,11 @@
         <svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></svg>
         Hoàn tác (Undo)
       </button>
-      <div style="display:flex;gap:8px;">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="clicky-btn gold sm" id="diffErdBtn" title="Mở pop-up Whiteboard ERD xem trực quan các thực thể &amp; khóa ngoại vừa kết nối mà không cần rời màn hình hiện tại">
+          <svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><rect x="2" y="3" width="8" height="7" rx="1.5"/><rect x="14" y="3" width="8" height="7" rx="1.5"/><rect x="8" y="14" width="8" height="7" rx="1.5"/><path d="M10 6.5h4M18 10v2a2 2 0 0 1-2 2h-1M6 10v2a2 2 0 0 0 2 2h1"/></svg>
+          <span id="diffErdBtnLabel">Xem ERD kết nối</span>
+        </button>
         <button class="clicky-btn secondary sm" id="diffLocateBtn">Định vị trên bản đồ</button>
         <button class="clicky-btn primary sm" onclick="closeDiffModal()">Đóng</button>
       </div>
@@ -4576,6 +5274,35 @@
     <div class="cmd-foot">
       <span>Dùng phím mũi tên để chọn · Enter để mở</span>
       <span id="cmdPaletteCount">0 kết quả</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= VISUAL MODAL 13: POP-UP ERD KẾT NỐI TRỰC QUAN (KHÔNG CẦN RỜI TAB HIỆN TẠI) ================= -->
+<div class="modal-overlay" id="erdPopupModal" onclick="if(event.target === this) closeErdPopupModal()">
+  <div class="modal-box erd-popup-box" role="dialog" aria-modal="true" aria-labelledby="erdPopupTitle">
+    <div class="modal-head">
+      <h3 id="erdPopupTitle">
+        <svg class="ico ico-bold" viewBox="0 0 24 24"><rect x="2" y="3" width="8" height="7" rx="1.5"/><rect x="14" y="3" width="8" height="7" rx="1.5"/><rect x="8" y="14" width="8" height="7" rx="1.5"/><path d="M10 6.5h4M18 10v2a2 2 0 0 1-2 2h-1M6 10v2a2 2 0 0 0 2 2h1"/></svg>
+        Sơ đồ ERD kết nối trực quan
+      </h3>
+      <button class="spotlight-close" style="position:static;" onclick="closeErdPopupModal()" title="Đóng pop-up ERD (Esc)">
+        <svg class="ico ico-bold ico-sm" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <div class="erd-popup-body">
+      <div class="erd-popup-host" id="erdPopupHost"></div>
+    </div>
+
+    <div class="modal-foot">
+      <span class="form-hint" id="erdPopupHint">Viền đỏ đậm: bảng chịu tác động trực tiếp · Nét chạy: khóa ngoại kết nối giữa các thực thể.</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button type="button" class="clicky-btn secondary sm" data-sql-nav="true" onclick="popoutErdPopupToSqlTab()" title="Mở toàn màn hình Whiteboard ERD trong SQL Workbench">
+          Mở trong tab SQL
+        </button>
+        <button type="button" class="clicky-btn primary sm" onclick="closeErdPopupModal()">Đóng</button>
+      </div>
     </div>
   </div>
 </div>
@@ -5424,6 +6151,10 @@
       return;
     }
     if (e.key === "Escape") {
+      if (typeof isErdPopupOpen === "function" && isErdPopupOpen()) {
+        closeErdPopupModal();
+        return;
+      }
       closeCmdPalette();
       closeReportModal();
       closeSettingsPopover();
@@ -5806,11 +6537,19 @@
 
     document.getElementById("diffUndoBtn").onclick = () => { closeDiffModal(); undoResolvedItem(item.id); };
     document.getElementById("diffLocateBtn").onclick = () => { closeDiffModal(); jumpToMapBuilding(item.projectCode); };
+    wireDiffModalErdButton({
+      label: `${item.projectCode} · ${item.kind}`,
+      sql: item.sql,
+      tableName: item.tableName,
+      extraTableName: item.extraInsert?.tableName || "",
+      triggerNote: item.triggerNote || ""
+    });
     document.getElementById("diffModal").classList.add("open");
     playChime();
   }
 
   function closeDiffModal() {
+    if (typeof isErdPopupOpen === "function" && isErdPopupOpen()) closeErdPopupModal();
     document.getElementById("diffModal").classList.remove("open");
   }
 
@@ -7461,7 +8200,8 @@
       extraInsert,
       sql,
       undoSql,
-      oldStatus
+      oldStatus,
+      newStatus
     };
 
     closeStatusModal();
@@ -7542,6 +8282,14 @@
 
     document.getElementById("diffUndoBtn").onclick = () => { closeDiffModal(); undoStatusChange(diffId); };
     document.getElementById("diffLocateBtn").onclick = () => { closeDiffModal(); jumpToMapBuilding(item.projectCode); };
+    const nextStatusLbl = item.newStatus || item.afterRow?.status || item.extraInsert?.row?.status_code || "";
+    wireDiffModalErdButton({
+      label: `Chuyển trạng thái ${item.projectCode} (${item.oldStatus} → ${nextStatusLbl})`,
+      sql: item.sql,
+      tableName: item.tableName,
+      extraTableName: item.extraInsert?.tableName || "",
+      triggerNote: item.triggerNote || ""
+    });
     document.getElementById("diffModal").classList.add("open");
     playChime();
   }
@@ -8902,6 +9650,10 @@
   function openDefectTriggerDiff() {
     const item = window._lastDefectTriggerDiff;
     if (!item) return;
+    document.getElementById("diffModalTitle").innerHTML = `
+      <svg class="ico ico-bold" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+      Trigger trg_defect_fixed: ${escHtml(item.projectCode)} · ${escHtml(item.tableName)}
+    `;
     document.getElementById("diffModalBody").innerHTML = `
       <div class="diff-meta-bar">
         <div>
@@ -8934,6 +9686,13 @@
     undoBtn.style.display = "";
     undoBtn.onclick = () => { closeDiffModal(); undoReinspection(); };
     document.getElementById("diffLocateBtn").onclick = () => { closeDiffModal(); closeDossierModal(); jumpToMapBuilding(item.projectCode); };
+    wireDiffModalErdButton({
+      label: `Trigger trg_defect_fixed · ${item.projectCode}`,
+      sql: item.sql,
+      tableName: item.tableName,
+      extraTableName: item.extraInsert?.tableName || "pm_reinspection",
+      triggerNote: "Trigger trg_defect_fixed tự động đồng bộ pm_defect.status = FIXED"
+    });
     document.getElementById("diffModal").classList.add("open");
   }
 
@@ -9535,6 +10294,14 @@
     if (canSql) {
       items.push({
         group: "Thao tác nhanh",
+        title: "Mở Whiteboard ERD tương tác toàn hệ thống (47 bảng)",
+        sub: "Bảng trắng vô hạn có kéo thả, thu phóng và làm sáng thực thể theo truy vấn SQL",
+        tag: "Whiteboard ERD",
+        search: "whiteboard erd so do thuc the quan he bang trang 47 bang model",
+        run: () => { switchView("sql"); switchSqlSubtab("erd"); }
+      });
+      items.push({
+        group: "Thao tác nhanh",
         title: "Chạy Bộ Kiểm thử 13 Trigger tự động (Stress-Test)",
         sub: "Chứng minh 13 kịch bản vi phạm bị SQLite chặn đứng bằng SAVEPOINT ROLLBACK",
         tag: "13/13 Trigger",
@@ -10006,6 +10773,7 @@
     renderKPIs();
     renderChartsAndTables();
     selectBuilding(selectedCode, false);
+    if (typeof rebuildErdFromSqlite === "function") rebuildErdFromSqlite();
   }
 
   function downloadUpdatedDb() {
@@ -10039,14 +10807,1248 @@
     showAppToast("Đã khôi phục dữ liệu gốc!", "Bản tự lưu IndexedDB đã được xóa — 4 dự án và cảnh báo ban đầu sẵn sàng cho lượt demo mới.");
   }
 
-  function openProjectSql(code) { switchView("sql"); runPreset(`SELECT * FROM v_executive_dashboard WHERE "Mã dự án" = '${code}';`); }
-  function testPaymentGuard() { switchView("sql"); runPreset("INSERT INTO pm_payment VALUES (99, 4, '2026-12-26', 2500000000, NULL);"); }
-  function runPreset(sql) { document.getElementById("sqlEditor").value = sql; executeEditorSql(); }
+  function openProjectSql(code) { switchView("sql"); switchSqlSubtab("editor"); runPreset(`SELECT * FROM v_executive_dashboard WHERE "Mã dự án" = '${code}';`); }
+  function testPaymentGuard() { switchView("sql"); switchSqlSubtab("editor"); runPreset("INSERT INTO pm_payment VALUES (99, 4, '2026-12-26', 2500000000, NULL);"); }
+  function runPreset(sql) { switchSqlSubtab("editor"); document.getElementById("sqlEditor").value = sql; executeEditorSql(); }
 
-  function renderTableResult(columns, values, ms, note) {
+  /* =========================================================================
+     8. INFINITE INTERACTIVE ERD WHITEBOARD & SQL-TO-ERD ENTITY SPOTLIGHT
+     ========================================================================= */
+  const ERD_NODE_W = 258;
+  const ERD_HEAD_H = 36;
+  const ERD_ROW_H  = 26;
+  const ERD_MORE_H = 24;
+  const ERD_HUB_TABLES = new Set(["core_person", "core_unit", "pm_document", "core_approval"]);
+
+  const ERD_DOMAIN_META = {
+    core: { label: "Lõi dùng chung FTU", color: "#60A5FA", icon: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>` },
+    p1:   { label: "P1 · Đề xuất & Hình thành", color: "#A78BFA", icon: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>` },
+    p2:   { label: "P2 · Khảo sát & Thẩm định", color: "#38BDF8", icon: `<svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>` },
+    p3:   { label: "P3 · Đấu thầu, HĐ & Tiến độ", color: "#34D399", icon: `<svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>` },
+    p4:   { label: "P4 · Nghiệm thu, Đóng & Đặc thù", color: "#F59E0B", icon: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>` },
+    ext:  { label: "Danh mục & Migration 001–003", color: "#FB7185", icon: `<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>` }
+  };
+
+  const ERD_TABLE_DOMAINS = {
+    core_person: "core", core_unit: "core", core_term: "core", fact_request: "core", core_approval: "core",
+    pm_status: "ext", pm_value_band: "ext", pm_external_agency: "ext", pm_document: "ext",
+    pm_schema_migration: "ext", pm_regulation: "ext", pm_contract_amendment: "ext",
+    pm_proposal: "p1", pm_proposal_review: "p1", pm_proposal_dossier: "p1", pm_proposal_dossier_version: "p1",
+    pm_project: "p1", pm_project_status_history: "p1", pm_project_unit: "p1", pm_project_classification: "p1",
+    pm_project_survey: "p2", pm_project_dossier: "p2", pm_project_dossier_version: "p2",
+    pm_dossier_version_document: "p2", pm_project_submission: "p2",
+    pm_procurement_plan: "p3", pm_procurement_plan_version: "p3", pm_procurement_package: "p3",
+    pm_contractor: "p3", pm_selection_attempt: "p3", pm_contract: "p3",
+    pm_milestone: "p3", pm_progress_update: "p3", pm_project_issue: "p3", pm_issue_update: "p3",
+    pm_acceptance: "p4", pm_defect: "p4", pm_reinspection: "p4", pm_handover: "p4", pm_project_closure: "p4",
+    pm_sponsor: "p4", pm_project_funding: "p4", pm_training_activity: "p4", pm_participant: "p4",
+    pm_project_report: "p4", pm_equipment_item: "p4", pm_payment: "p4"
+  };
+
+  const ERD_DEFAULT_POS = {
+    // Zone 1: Core FTU
+    core_unit: [80, 90], core_person: [410, 90],
+    core_term: [80, 355], fact_request: [410, 355],
+    core_approval: [410, 620],
+    // Zone 2: Danh mục & Migration
+    pm_status: [80, 940], pm_value_band: [410, 940],
+    pm_external_agency: [80, 1205], pm_document: [410, 1205],
+    pm_schema_migration: [80, 1470],
+    // Zone 3: P1
+    pm_proposal: [850, 90], pm_proposal_review: [1180, 90], pm_proposal_dossier: [1510, 90], pm_proposal_dossier_version: [1840, 90],
+    pm_project: [850, 370], pm_project_status_history: [1180, 370], pm_project_unit: [1510, 370], pm_project_classification: [1840, 370],
+    // Zone 4: P2
+    pm_project_survey: [2240, 90], pm_project_dossier: [2570, 90],
+    pm_project_dossier_version: [2240, 370], pm_project_submission: [2570, 370],
+    pm_dossier_version_document: [2240, 635],
+    // Zone 5: P3 (with M001 pm_regulation & M003 pm_contract_amendment positioned right next to parents!)
+    pm_procurement_plan: [850, 940], pm_procurement_plan_version: [1180, 940], pm_procurement_package: [1510, 940],
+    pm_regulation: [1840, 940], pm_contractor: [2240, 940], pm_selection_attempt: [2570, 940],
+    pm_milestone: [850, 1220], pm_progress_update: [1180, 1220], pm_project_issue: [1510, 1220],
+    pm_issue_update: [1840, 1220], pm_contract: [2240, 1220], pm_contract_amendment: [2570, 1220],
+    // Zone 6: P4 & Đặc thù
+    pm_acceptance: [850, 1740], pm_defect: [1180, 1740], pm_reinspection: [1510, 1740],
+    pm_handover: [1840, 1740], pm_project_closure: [2240, 1740], pm_payment: [2570, 1740],
+    pm_sponsor: [850, 2020], pm_project_funding: [1180, 2020], pm_training_activity: [1510, 2020],
+    pm_participant: [1840, 2020], pm_project_report: [2240, 2020], pm_equipment_item: [2570, 2020]
+  };
+
+  const ERD_ZONE_FRAMES = [
+    { key: "core", title: "Lõi dùng chung FTU (5 bảng)", x: 48, y: 56, w: 652, h: 800 },
+    { key: "ext",  title: "Danh mục & Nhật ký Migration", x: 48, y: 904, w: 652, h: 770 },
+    { key: "p1",   title: "P1 · Đề xuất, Phê duyệt & Hình thành Dự án (8 bảng)", x: 818, y: 56, w: 1312, h: 760 },
+    { key: "p2",   title: "P2 · Khảo sát, Hồ sơ & Thẩm định (5 bảng)", x: 2208, y: 56, w: 652, h: 810 },
+    { key: "p3",   title: "P3 · Đấu thầu, Hợp đồng, Phụ lục M003 & Tiến độ (12 bảng)", x: 818, y: 904, w: 2042, h: 740 },
+    { key: "p4",   title: "P4 · Nghiệm thu, Đóng dự án & Dữ liệu đặc thù (12 bảng)", x: 818, y: 1704, w: 2042, h: 720 }
+  ];
+
+  let erdState = {
+    nodes: {},
+    edges: [],
+    viewSqlMap: {},
+    triggerList: [],
+    x: 24,
+    y: 20,
+    scale: 0.48,
+    expanded: new Set(),
+    spotlight: null, // { mode: 'sql'|'node'|'search', tables: Set, primary: Set, label, sub, isError, sql }
+    showHubEdges: false,
+    built: false,
+    panWired: false,
+    inPopup: false
+  };
+  let lastSqlErdAnalysis = null;
+
+  function shortColType(raw) {
+    const t = String(raw || "TEXT").toUpperCase();
+    if (t.includes("INT")) return "int";
+    if (t.includes("NUM") || t.includes("REAL") || t.includes("DEC") || t.includes("FLOAT")) return "decimal";
+    if (t.includes("DATE") || t.includes("TIME")) return "date";
+    return "text";
+  }
+
+  function switchSqlSubtab(tabKey) {
+    if (tabKey === "erd" && isErdPopupOpen()) closeErdPopupModal();
+    document.querySelectorAll(".sql-subtab-btn").forEach(b => {
+      b.classList.toggle("active", b.getAttribute("data-sqltab") === tabKey);
+    });
+    document.getElementById("sqlTabEditor").classList.toggle("active", tabKey === "editor");
+    document.getElementById("sqlTabErd").classList.toggle("active", tabKey === "erd");
+    if (tabKey === "erd") {
+      if (!erdState.built) rebuildErdFromSqlite();
+      wireErdViewportInteractions();
+      requestAnimationFrame(() => {
+        renderErdEdges();
+        if (erdState.spotlight && erdState.spotlight.tables && erdState.spotlight.tables.size) {
+          erdFitTables(erdState.spotlight.tables);
+        } else if (!erdState.hasFittedOnce) {
+          erdState.hasFittedOnce = true;
+          erdFitAll();
+        }
+      });
+    }
+  }
+
+  const FALLBACK_ERD_DATA = {"tables":{"core_person":["person_id","int",1,"full_name","text",0,"birth_date","text",0],"core_unit":["unit_id","int",1,"unit_name","text",0],"core_term":["term","text",1,"year","int",0,"semester","int",0],"fact_request":["request_id","int",1,"person_id","int",0,"unit_id","int",0,"term","text",0,"type","text",0,"status","text",0,"opened_at","text",0,"closed_at","text",0],"core_approval":["approval_id","int",1,"request_id","int",0,"approver_id","int",0,"decision","text",0,"decided_at","text",0],"pm_status":["status_code","text",1,"stage","text",0,"status_name","text",0],"pm_value_band":["band_id","int",1,"band_name","text",0,"min_value","int",0,"max_value","int",0,"valid_from","text",0,"valid_to","text",0],"pm_external_agency":["agency_id","int",1,"agency_name","text",0],"pm_document":["document_id","int",1,"title","text",0,"doc_no","text",0,"file_path","text",0,"issued_date","text",0],"pm_proposal":["proposal_id","int",1,"proposal_code","text",0,"unit_id","int",0,"source","text",0,"content","text",0,"sent_at","text",0,"received_at","text",0,"intake_status","text",0,"missing_info","text",0,"updated_at","text",0],"pm_proposal_review":["review_id","int",1,"proposal_id","int",0,"result","text",0,"approver_id","int",0,"decided_date","text",0,"note","text",0,"assigned_unit_id","int",0,"assigned_date","text",0,"task_content","text",0,"document_id","int",0,"approval_id","int",0],"pm_project":["project_id","int",1,"project_code","text",0,"request_id","int",0,"proposal_id","int",0,"project_name","text",0,"description","text",0,"formed_date","text",0,"estimated_value","int",0],"pm_project_status_history":["history_id","int",1,"project_id","int",0,"status_code","text",0,"changed_at","text",0,"changed_by","int",0,"note","text",0],"pm_project_unit":["project_unit_id","int",1,"project_id","int",0,"unit_id","int",0,"role","text",0,"responsibility","text",0,"from_date","text",0,"to_date","text",0],"pm_project_classification":["classification_id","int",1,"project_id","int",0,"version_no","int",0,"nature","text",0,"scale","text",0,"investment_form","text",0,"funding_source","text",0,"purpose","text",0,"importance","text",0,"group_abc","text",0,"updated_at","text",0,"updated_by","int",0],"pm_proposal_dossier":["dossier_id","int",1,"dossier_code","text",0,"review_id","int",0,"objective","text",0,"necessity","text",0,"scope","text",0],"pm_proposal_dossier_version":["version_id","int",1,"dossier_id","int",0,"version_no","int",0,"updated_at","text",0,"updated_by","int",0,"document_id","int",0],"pm_project_survey":["survey_id","int",1,"project_id","int",0,"purpose","text",0,"content","text",0,"scope","text",0,"survey_date","text",0,"unit_id","int",0,"person_id","int",0,"result","text",0,"document_id","int",0],"pm_project_dossier":["dossier_id","int",1,"dossier_code","text",0,"project_id","int",0,"dossier_type","text",0],"pm_project_dossier_version":["version_id","int",1,"dossier_id","int",0,"version_no","int",0,"necessity","text",0,"objective","text",0,"scope","text",0,"solution","text",0,"funding_source","text",0,"total_investment","int",0,"updated_at","text",0,"updated_by","int",0],"pm_dossier_version_document":["version_id","int",1,"document_id","int",1],"pm_project_submission":["submission_id","int",1,"submission_code","text",0,"version_id","int",0,"previous_id","int",0,"change_note","text",0,"submitted_at","text",0,"from_unit_id","int",0,"to_unit_id","int",0,"to_agency_id","int",0,"result","text",0,"decided_at","text",0,"result_note","text",0,"document_id","int",0],"pm_procurement_plan":["plan_id","int",1,"plan_code","text",0,"project_id","int",0,"created_date","text",0],"pm_procurement_plan_version":["plan_version_id","int",1,"plan_id","int",0,"version_no","int",0,"content","text",0,"status","text",0,"approved_date","text",0,"updated_at","text",0,"updated_by","int",0,"document_id","int",0],"pm_procurement_package":["package_id","int",1,"package_code","text",0,"plan_id","int",0,"package_name","text",0,"package_type","text",0,"estimated_price","int",0,"requires_plan_approval","int",0,"regulation_id","int",0],"pm_contractor":["contractor_id","int",1,"contractor_name","text",0,"tax_code","text",0],"pm_selection_attempt":["attempt_id","int",1,"package_id","int",0,"attempt_no","int",0,"held_date","text",0,"result","text",0,"contractor_id","int",0,"document_id","int",0],"pm_contract":["contract_id","int",1,"contract_code","text",0,"attempt_id","int",0,"signed_date","text",0,"end_date","text",0,"value","int",0,"status","text",0,"document_id","int",0],"pm_milestone":["milestone_id","int",1,"project_id","int",0,"milestone_name","text",0,"work","text",0,"plan_start","text",0,"plan_end","text",0,"actual_start","text",0,"actual_end","text",0],"pm_progress_update":["update_id","int",1,"project_id","int",0,"milestone_id","int",0,"updated_at","text",0,"updated_by","int",0,"content","text",0,"percent_done","int",0],"pm_project_issue":["issue_id","int",1,"project_id","int",0,"content","text",0,"cause","text",0,"related_party","text",0,"raised_at","text",0,"status","text",0],"pm_issue_update":["issue_update_id","int",1,"issue_id","int",0,"updated_at","text",0,"updated_by","int",0,"action","text",0,"status_after","text",0],"pm_acceptance":["acceptance_id","int",1,"project_id","int",0,"scope","text",0,"accepted_date","text",0,"result","text",0,"document_id","int",0],"pm_defect":["defect_id","int",1,"acceptance_id","int",0,"item","text",0,"description","text",0,"fix_required","text",0,"status","text",0],"pm_reinspection":["reinspection_id","int",1,"defect_id","int",0,"inspected_date","text",0,"result","text",0,"document_id","int",0],"pm_handover":["handover_id","int",1,"project_id","int",0,"scope","text",0,"unit_id","int",0,"handover_date","text",0,"document_id","int",0],"pm_project_closure":["project_id","int",1,"closed_date","text",0,"completion_status","text",0,"records_archived","int",0,"document_id","int",0],"pm_sponsor":["sponsor_id","int",1,"sponsor_name","text",0,"country","text",0],"pm_project_funding":["funding_id","int",1,"project_id","int",0,"sponsor_id","int",0,"source_type","text",0,"amount","decimal",0,"currency","text",0],"pm_training_activity":["activity_id","int",1,"project_id","int",0,"activity_name","text",0,"activity_type","text",0,"start_date","text",0,"end_date","text",0],"pm_participant":["activity_id","int",1,"person_id","int",1,"attended","int",0],"pm_project_report":["report_id","int",1,"project_id","int",0,"report_date","text",0,"document_id","int",0],"pm_equipment_item":["item_id","int",1,"contract_id","int",0,"item_name","text",0,"quantity","int",0,"unit_name","text",0],"pm_payment":["payment_id","int",1,"contract_id","int",0,"paid_date","text",0,"amount","int",0,"document_id","int",0],"pm_schema_migration":["version","text",1,"applied_at","text",0,"description","text",0],"pm_regulation":["regulation_id","int",1,"doc_number","text",0,"title","text",0,"issuer","text",0,"effective_from","text",0,"effective_to","text",0,"superseded_by","int",0],"pm_contract_amendment":["amendment_id","int",1,"contract_id","int",0,"amendment_no","text",0,"signed_date","text",0,"value_delta","int",0,"new_end_date","text",0,"reason","text",0,"document_id","int",0,"approval_id","int",0]},"fks":[["fact_request","person_id","core_person","person_id",0],["fact_request","unit_id","core_unit","unit_id",0],["fact_request","term","core_term","term",0],["core_approval","request_id","fact_request","request_id",0],["core_approval","approver_id","core_person","person_id",0],["pm_proposal","unit_id","core_unit","unit_id",0],["pm_proposal_review","proposal_id","pm_proposal","proposal_id",0],["pm_proposal_review","approver_id","core_person","person_id",0],["pm_proposal_review","assigned_unit_id","core_unit","unit_id",0],["pm_proposal_review","document_id","pm_document","document_id",0],["pm_project","request_id","fact_request","request_id",1],["pm_project","proposal_id","pm_proposal","proposal_id",1],["pm_project_status_history","project_id","pm_project","project_id",0],["pm_project_status_history","status_code","pm_status","status_code",0],["pm_project_status_history","changed_by","core_person","person_id",0],["pm_project_unit","project_id","pm_project","project_id",0],["pm_project_unit","unit_id","core_unit","unit_id",0],["pm_project_classification","project_id","pm_project","project_id",0],["pm_project_classification","updated_by","core_person","person_id",0],["pm_proposal_dossier","review_id","pm_proposal_review","review_id",1],["pm_proposal_dossier_version","dossier_id","pm_proposal_dossier","dossier_id",0],["pm_proposal_dossier_version","updated_by","core_person","person_id",0],["pm_proposal_dossier_version","document_id","pm_document","document_id",0],["pm_project_survey","project_id","pm_project","project_id",0],["pm_project_survey","unit_id","core_unit","unit_id",0],["pm_project_survey","person_id","core_person","person_id",0],["pm_project_survey","document_id","pm_document","document_id",0],["pm_project_dossier","project_id","pm_project","project_id",0],["pm_project_dossier_version","dossier_id","pm_project_dossier","dossier_id",0],["pm_project_dossier_version","updated_by","core_person","person_id",0],["pm_dossier_version_document","version_id","pm_project_dossier_version","version_id",0],["pm_dossier_version_document","document_id","pm_document","document_id",0],["pm_project_submission","version_id","pm_project_dossier_version","version_id",0],["pm_project_submission","previous_id","pm_project_submission","submission_id",0],["pm_project_submission","from_unit_id","core_unit","unit_id",0],["pm_project_submission","to_unit_id","core_unit","unit_id",0],["pm_project_submission","to_agency_id","pm_external_agency","agency_id",0],["pm_project_submission","document_id","pm_document","document_id",0],["pm_procurement_plan","project_id","pm_project","project_id",0],["pm_procurement_plan_version","plan_id","pm_procurement_plan","plan_id",0],["pm_procurement_plan_version","updated_by","core_person","person_id",0],["pm_procurement_plan_version","document_id","pm_document","document_id",0],["pm_procurement_package","plan_id","pm_procurement_plan","plan_id",0],["pm_selection_attempt","package_id","pm_procurement_package","package_id",0],["pm_selection_attempt","contractor_id","pm_contractor","contractor_id",0],["pm_selection_attempt","document_id","pm_document","document_id",0],["pm_contract","attempt_id","pm_selection_attempt","attempt_id",1],["pm_contract","document_id","pm_document","document_id",0],["pm_milestone","project_id","pm_project","project_id",0],["pm_progress_update","project_id","pm_project","project_id",0],["pm_progress_update","updated_by","core_person","person_id",0],["pm_progress_update","milestone_id","pm_milestone","milestone_id",0],["pm_progress_update","project_id","pm_milestone","project_id",0],["pm_project_issue","project_id","pm_project","project_id",0],["pm_issue_update","issue_id","pm_project_issue","issue_id",0],["pm_issue_update","updated_by","core_person","person_id",0],["pm_acceptance","project_id","pm_project","project_id",0],["pm_acceptance","document_id","pm_document","document_id",0],["pm_defect","acceptance_id","pm_acceptance","acceptance_id",0],["pm_reinspection","defect_id","pm_defect","defect_id",0],["pm_reinspection","document_id","pm_document","document_id",0],["pm_handover","project_id","pm_project","project_id",0],["pm_handover","unit_id","core_unit","unit_id",0],["pm_handover","document_id","pm_document","document_id",0],["pm_project_closure","project_id","pm_project","project_id",1],["pm_project_closure","document_id","pm_document","document_id",0],["pm_project_funding","project_id","pm_project","project_id",0],["pm_project_funding","sponsor_id","pm_sponsor","sponsor_id",0],["pm_training_activity","project_id","pm_project","project_id",0],["pm_participant","activity_id","pm_training_activity","activity_id",0],["pm_participant","person_id","core_person","person_id",0],["pm_project_report","project_id","pm_project","project_id",0],["pm_project_report","document_id","pm_document","document_id",0],["pm_equipment_item","contract_id","pm_contract","contract_id",0],["pm_payment","contract_id","pm_contract","contract_id",0],["pm_payment","document_id","pm_document","document_id",0],["pm_regulation","superseded_by","pm_regulation","regulation_id",0],["pm_contract_amendment","contract_id","pm_contract","contract_id",0],["pm_contract_amendment","document_id","pm_document","document_id",0],["pm_contract_amendment","approval_id","core_approval","approval_id",0],["pm_procurement_package","regulation_id","pm_regulation","regulation_id",0],["pm_proposal_review","approval_id","core_approval","approval_id",0]]};
+
+  const FALLBACK_VIEW_SQL = {
+    v_project: "pm_project fact_request pm_status pm_value_band",
+    v_contract: "pm_contract pm_contract_amendment pm_selection_attempt pm_procurement_package pm_procurement_plan pm_contractor",
+    v_executive_dashboard: "pm_project fact_request pm_value_band pm_project_unit core_unit pm_contract pm_contract_amendment pm_selection_attempt pm_procurement_package pm_procurement_plan pm_payment pm_milestone pm_project_issue pm_project_submission pm_project_dossier_version pm_project_dossier",
+    v_bottleneck_alert: "pm_milestone pm_project pm_project_submission pm_external_agency pm_project_dossier_version pm_project_dossier pm_project_issue",
+    v_regulation_audit: "pm_procurement_package pm_procurement_plan pm_project pm_regulation",
+    v_contract_amendment_summary: "pm_contract pm_contract_amendment pm_payment pm_selection_attempt pm_procurement_package pm_procurement_plan pm_project pm_contractor"
+  };
+
+  const FALLBACK_TRIGGER_LIST = [
+    { tbl_name: "pm_payment", sql: "BR-FIN-01 pm_payment pm_contract pm_contract_amendment" },
+    { tbl_name: "pm_contract", sql: "BR-FIN-01 pm_contract pm_contract_amendment pm_payment" },
+    { tbl_name: "pm_contract_amendment", sql: "BR-FIN-01 BR-P4-07 pm_contract_amendment pm_contract pm_payment pm_project_closure" },
+    { tbl_name: "pm_project_closure", sql: "BR-P4-06 pm_project_closure pm_acceptance pm_handover pm_defect fact_request" },
+    { tbl_name: "pm_project_status_history", sql: "BEFORE INSERT BR-P4-06 pm_project_status_history pm_project_closure" },
+    { tbl_name: "pm_project_status_history", sql: "AFTER INSERT trg_status_sync pm_project_status_history fact_request pm_project" },
+    { tbl_name: "pm_project_issue", sql: "BR-P4-07 pm_project_issue pm_project_closure" },
+    { tbl_name: "pm_milestone", sql: "BR-P4-07 pm_milestone pm_project_closure" },
+    { tbl_name: "pm_project", sql: "BR-P1-10 AFTER INSERT pm_project pm_proposal_review pm_project_unit pm_proposal" },
+    { tbl_name: "pm_project_submission", sql: "BR-P2-10 pm_project_submission pm_project_dossier_version" },
+    { tbl_name: "pm_reinspection", sql: "AFTER INSERT pm_reinspection pm_defect" }
+  ];
+
+  function rebuildErdFromFallback() {
+    const nodes = {};
+    const edges = [];
+    const fkColsByTable = {};
+    FALLBACK_ERD_DATA.fks.forEach(fk => {
+      if (!fkColsByTable[fk[0]]) fkColsByTable[fk[0]] = new Set();
+      fkColsByTable[fk[0]].add(fk[1]);
+    });
+
+    let overflowIdx = 0;
+    Object.entries(FALLBACK_ERD_DATA.tables).forEach(([tName, flatCols]) => {
+      const cols = [];
+      const fkSet = fkColsByTable[tName] || new Set();
+      for (let i = 0; i < flatCols.length; i += 3) {
+        cols.push({
+          name: flatCols[i],
+          type: flatCols[i + 1],
+          isPk: flatCols[i + 2] === 1,
+          isFk: fkSet.has(flatCols[i])
+        });
+      }
+      const defPos = ERD_DEFAULT_POS[tName] || [80 + (overflowIdx % 4) * 330, 2500 + Math.floor(overflowIdx++ / 4) * 250];
+      const domain = ERD_TABLE_DOMAINS[tName] || (tName.startsWith("core_") || tName === "fact_request" ? "core" : "ext");
+      nodes[tName] = { name: tName, domain, x: defPos[0], y: defPos[1], rowCount: "—", cols };
+    });
+
+    FALLBACK_ERD_DATA.fks.forEach(fk => {
+      const [from, fromCol, to, toCol, uq] = fk;
+      edges.push({
+        id: `${from}.${fromCol}->${to}.${toCol}`,
+        from, fromCol, to, toCol,
+        oneToOne: uq === 1,
+        isHub: ERD_HUB_TABLES.has(to) && !ERD_HUB_TABLES.has(from)
+      });
+    });
+
+    erdState.nodes = nodes;
+    erdState.edges = edges;
+    erdState.viewSqlMap = { ...FALLBACK_VIEW_SQL };
+    erdState.triggerList = [...FALLBACK_TRIGGER_LIST];
+    erdState.built = true;
+
+    const cnt = Object.keys(nodes).length;
+    const badge = document.getElementById("erdTabCountBadge");
+    if (badge) badge.textContent = `${cnt} bảng`;
+    const allPill = document.querySelector('#erdZonePills [data-zone="all"]');
+    if (allPill) allPill.textContent = `Tất cả (${cnt})`;
+
+    renderErdZones();
+    renderErdNodes();
+    renderErdEdges();
+    applyErdSpotlightVisuals();
+  }
+
+  function rebuildErdFromSqlite() {
+    if (!sqliteDb) {
+      if (!erdState.built) rebuildErdFromFallback();
+      return;
+    }
+    const prevPos = {};
+    Object.keys(erdState.nodes).forEach(k => {
+      prevPos[k] = [erdState.nodes[k].x, erdState.nodes[k].y];
+    });
+
+    const tables = queryToObjects(sqliteDb, "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;").map(r => r.name);
+    const views = queryToObjects(sqliteDb, "SELECT name, sql FROM sqlite_master WHERE type='view';");
+    const trgs  = queryToObjects(sqliteDb, "SELECT name, tbl_name, sql FROM sqlite_master WHERE type='trigger';");
+
+    erdState.viewSqlMap = {};
+    views.forEach(v => { erdState.viewSqlMap[v.name.toLowerCase()] = v.sql || ""; });
+    erdState.triggerList = trgs;
+
+    const nodes = {};
+    const edges = [];
+    let overflowIdx = 0;
+
+    tables.forEach(tName => {
+      const cols = queryToObjects(sqliteDb, `PRAGMA table_info("${tName}");`);
+      const fks  = queryToObjects(sqliteDb, `PRAGMA foreign_key_list("${tName}");`);
+      const idxs = queryToObjects(sqliteDb, `PRAGMA index_list("${tName}");`);
+
+      const uniqueSingleCols = new Set();
+      idxs.forEach(ix => {
+        if (Number(ix.unique) === 1) {
+          try {
+            const ii = queryToObjects(sqliteDb, `PRAGMA index_info("${ix.name}");`);
+            if (ii.length === 1) uniqueSingleCols.add(ii[0].name);
+          } catch (_) {}
+        }
+      });
+      const pkCols = cols.filter(c => Number(c.pk) > 0);
+      if (pkCols.length === 1) uniqueSingleCols.add(pkCols[0].name);
+
+      const fkColSet = new Set(fks.map(f => f.from));
+      let rowCount = 0;
+      try {
+        const cr = sqliteDb.exec(`SELECT COUNT(*) FROM "${tName}";`);
+        rowCount = cr.length ? Number(cr[0].values[0][0]) : 0;
+      } catch (_) {}
+
+      const defPos = ERD_DEFAULT_POS[tName];
+      const pos = prevPos[tName] || defPos || [80 + (overflowIdx % 4) * 330, 2500 + Math.floor(overflowIdx++ / 4) * 250];
+      const domain = ERD_TABLE_DOMAINS[tName] || (tName.startsWith("core_") || tName === "fact_request" ? "core" : "ext");
+
+      nodes[tName] = {
+        name: tName,
+        domain,
+        x: pos[0],
+        y: pos[1],
+        rowCount,
+        cols: cols.map(c => ({
+          name: c.name,
+          type: shortColType(c.type),
+          isPk: Number(c.pk) > 0,
+          isFk: fkColSet.has(c.name)
+        }))
+      };
+
+      const seenEdge = new Set();
+      fks.forEach(fk => {
+        if (!fk.table || !tables.includes(fk.table)) return;
+        const targetCol = fk.to || (queryToObjects(sqliteDb, `PRAGMA table_info("${fk.table}");`).find(c => Number(c.pk) > 0)?.name || "");
+        const sig = `${tName}.${fk.from}->${fk.table}.${targetCol}`;
+        if (seenEdge.has(sig)) return;
+        seenEdge.add(sig);
+        edges.push({
+          id: sig,
+          from: tName,
+          fromCol: fk.from,
+          to: fk.table,
+          toCol: targetCol,
+          oneToOne: uniqueSingleCols.has(fk.from),
+          isHub: ERD_HUB_TABLES.has(fk.table) && !ERD_HUB_TABLES.has(tName)
+        });
+      });
+    });
+
+    erdState.nodes = nodes;
+    erdState.edges = edges;
+    erdState.built = true;
+
+    const badge = document.getElementById("erdTabCountBadge");
+    if (badge) badge.textContent = `${tables.length} bảng`;
+    const allPill = document.querySelector('#erdZonePills [data-zone="all"]');
+    if (allPill) allPill.textContent = `Tất cả (${tables.length})`;
+
+    renderErdZones();
+    renderErdNodes();
+    renderErdEdges();
+    applyErdSpotlightVisuals();
+  }
+
+  function getVisibleColsForNode(node) {
+    const isExp = erdState.expanded.has(node.name);
+    if (isExp || node.cols.length <= 6) {
+      return { shown: node.cols, hiddenCount: 0 };
+    }
+    const prio = [];
+    const rest = [];
+    node.cols.forEach(c => {
+      if (c.isPk || c.isFk) prio.push(c);
+      else rest.push(c);
+    });
+    const combined = [...prio, ...rest];
+    const limit = Math.max(5, Math.min(6, prio.length + 1));
+    const shown = combined.slice(0, limit);
+    return { shown, hiddenCount: Math.max(0, node.cols.length - shown.length) };
+  }
+
+  function getNodeHeight(node) {
+    const { shown, hiddenCount } = getVisibleColsForNode(node);
+    const hasFooter = hiddenCount > 0 || (erdState.expanded.has(node.name) && node.cols.length > 6);
+    return ERD_HEAD_H + shown.length * ERD_ROW_H + (hasFooter ? ERD_MORE_H : 0) + 2;
+  }
+
+  function getColAnchorY(node, colName) {
+    const { shown } = getVisibleColsForNode(node);
+    const idx = shown.findIndex(c => c.name === colName);
+    if (idx >= 0) return node.y + ERD_HEAD_H + idx * ERD_ROW_H + ERD_ROW_H / 2;
+    return node.y + ERD_HEAD_H + Math.min(shown.length, 2) * ERD_ROW_H;
+  }
+
+  function renderErdZones() {
+    const layer = document.getElementById("erdZonesLayer");
+    if (!layer) return;
+    layer.innerHTML = ERD_ZONE_FRAMES.map(z => `
+      <div class="erd-zone-box" style="left:${z.x}px;top:${z.y}px;width:${z.w}px;height:${z.h}px;">
+        <span class="erd-zone-label">${escHtml(z.title)}</span>
+      </div>
+    `).join("");
+  }
+
+  function buildErdNodeInnerHtml(node) {
+    const meta = ERD_DOMAIN_META[node.domain] || ERD_DOMAIN_META.ext;
+    const { shown, hiddenCount } = getVisibleColsForNode(node);
+    const isExp = erdState.expanded.has(node.name);
+    const showCollapse = isExp && node.cols.length > 6;
+
+    return `
+      <div class="erd-node-head">
+        <span class="erd-node-name" title="${escHtml(node.name)}">${escHtml(node.name)}</span>
+        <span class="erd-node-head-right">
+          <span class="erd-row-pill" title="${node.rowCount} dòng dữ liệu">${node.rowCount}</span>
+          ${meta.icon}
+        </span>
+      </div>
+      <div class="erd-node-cols">
+        ${shown.map(c => `
+          <div class="erd-col-row ${c.isPk ? "is-pk" : ""}">
+            <span class="erd-col-name" title="${escHtml(c.name)}">${escHtml(c.name)}</span>
+            <span class="erd-col-meta">
+              <span>${escHtml(c.type)}</span>
+              ${c.isPk ? `<span class="erd-tag-pk">pk</span>` : ""}
+              ${c.isFk ? `<span class="erd-tag-fk">fk</span>` : ""}
+            </span>
+          </div>
+        `).join("")}
+      </div>
+      ${hiddenCount > 0 ? `<div class="erd-more-row" data-erd-toggle="${escHtml(node.name)}">+${hiddenCount} cột khác</div>` : ""}
+      ${showCollapse ? `<div class="erd-more-row" data-erd-toggle="${escHtml(node.name)}">Thu gọn cột</div>` : ""}
+    `;
+  }
+
+  function renderErdNodes() {
+    const layer = document.getElementById("erdNodesLayer");
+    if (!layer) return;
+    layer.innerHTML = "";
+    Object.values(erdState.nodes).forEach(node => {
+      const el = document.createElement("div");
+      el.className = "erd-node";
+      el.dataset.table = node.name;
+      el.dataset.domain = node.domain;
+      el.style.left = node.x + "px";
+      el.style.top = node.y + "px";
+      el.innerHTML = buildErdNodeInnerHtml(node);
+      wireErdNodeDragAndClick(el, node.name);
+      layer.appendChild(el);
+    });
+  }
+
+  function wireErdNodeDragAndClick(el, tableName) {
+    let dragging = false;
+    let moved = false;
+    let startClientX = 0, startClientY = 0;
+    let startNodeX = 0, startNodeY = 0;
+    let rafPending = false;
+
+    el.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest("[data-erd-toggle]")) return;
+      e.stopPropagation();
+      dragging = true;
+      moved = false;
+      startClientX = e.clientX;
+      startClientY = e.clientY;
+      const n = erdState.nodes[tableName];
+      startNodeX = n.x;
+      startNodeY = n.y;
+      el.setPointerCapture(e.pointerId);
+    });
+
+    el.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = (e.clientX - startClientX) / erdState.scale;
+      const dy = (e.clientY - startClientY) / erdState.scale;
+      if (!moved && Math.hypot(e.clientX - startClientX, e.clientY - startClientY) > 4) {
+        moved = true;
+        el.classList.add("dragging");
+      }
+      if (!moved) return;
+      const n = erdState.nodes[tableName];
+      n.x = Math.round(startNodeX + dx);
+      n.y = Math.round(startNodeY + dy);
+      el.style.left = n.x + "px";
+      el.style.top = n.y + "px";
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(() => {
+          rafPending = false;
+          renderErdEdges();
+        });
+      }
+    });
+
+    const finishDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      el.classList.remove("dragging");
+      try { el.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (!moved) {
+        focusErdEntity(tableName);
+      } else {
+        renderErdEdges();
+      }
+    };
+    el.addEventListener("pointerup", finishDrag);
+    el.addEventListener("pointercancel", finishDrag);
+
+    el.addEventListener("click", (e) => {
+      const tog = e.target.closest("[data-erd-toggle]");
+      if (!tog) return;
+      e.stopPropagation();
+      toggleErdNodeExpand(tableName);
+    });
+  }
+
+  function toggleErdNodeExpand(tableName) {
+    playClickThock();
+    if (erdState.expanded.has(tableName)) erdState.expanded.delete(tableName);
+    else erdState.expanded.add(tableName);
+    const node = erdState.nodes[tableName];
+    const el = document.querySelector(`.erd-node[data-table="${tableName}"]`);
+    if (node && el) {
+      el.innerHTML = buildErdNodeInnerHtml(node);
+      renderErdEdges();
+    }
+  }
+
+  function buildRoundedOrthogonalPath(pts, radius = 8) {
+    if (pts.length < 2) return "";
+    // Remove duplicate consecutive points
+    const clean = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const p = clean[clean.length - 1];
+      if (Math.abs(pts[i][0] - p[0]) > 0.5 || Math.abs(pts[i][1] - p[1]) > 0.5) clean.push(pts[i]);
+    }
+    if (clean.length === 2) return `M${clean[0][0]},${clean[0][1]} L${clean[1][0]},${clean[1][1]}`;
+
+    let d = `M${clean[0][0]},${clean[0][1]}`;
+    for (let i = 1; i < clean.length - 1; i++) {
+      const prev = clean[i - 1];
+      const curr = clean[i];
+      const next = clean[i + 1];
+      const d1 = Math.hypot(curr[0] - prev[0], curr[1] - prev[1]);
+      const d2 = Math.hypot(next[0] - curr[0], next[1] - curr[1]);
+      const r = Math.min(radius, d1 / 2, d2 / 2);
+      if (r < 1) {
+        d += ` L${curr[0]},${curr[1]}`;
+      } else {
+        const ax = curr[0] - ((curr[0] - prev[0]) / d1) * r;
+        const ay = curr[1] - ((curr[1] - prev[1]) / d1) * r;
+        const bx = curr[0] + ((next[0] - curr[0]) / d2) * r;
+        const by = curr[1] + ((next[1] - curr[1]) / d2) * r;
+        d += ` L${ax.toFixed(1)},${ay.toFixed(1)} Q${curr[0].toFixed(1)},${curr[1].toFixed(1)} ${bx.toFixed(1)},${by.toFixed(1)}`;
+      }
+    }
+    const last = clean[clean.length - 1];
+    d += ` L${last[0]},${last[1]}`;
+    return d;
+  }
+
+  function buildCrowsFootMark(x, y, dir, isMany) {
+    // dir = +1 means stub extends RIGHT from card edge; -1 means stub extends LEFT
+    if (!isMany) {
+      // One-and-only-one: double hash ticks ||
+      const x1 = x + dir * 6;
+      const x2 = x + dir * 11;
+      return `M${x1},${y - 6} L${x1},${y + 6} M${x2},${y - 6} L${x2},${y + 6}`;
+    }
+    // Many (Crow's Foot): bar + 3-prong fork |<
+    const bx = x + dir * 13;
+    return `M${bx},${y - 6} L${bx},${y + 6} M${bx},${y} L${x},${y - 6.5} M${bx},${y} L${x},${y + 6.5}`;
+  }
+
+  function isEdgeLit(edge) {
+    const sp = erdState.spotlight;
+    if (!sp || !sp.tables || !sp.tables.size) return false;
+    if (sp.mode === "node") {
+      return sp.primary.has(edge.from) || sp.primary.has(edge.to);
+    }
+    return sp.tables.has(edge.from) && sp.tables.has(edge.to);
+  }
+
+  function renderErdEdges() {
+    const svg = document.getElementById("erdEdgesSvg");
+    if (!svg) return;
+    const nodes = erdState.nodes;
+    const edges = erdState.edges;
+    if (!edges.length) { svg.innerHTML = ""; return; }
+
+    // Keep SVG canvas bounds generous around all nodes
+    let maxX = 3200, maxY = 2600;
+    Object.values(nodes).forEach(n => {
+      maxX = Math.max(maxX, n.x + ERD_NODE_W + 260);
+      maxY = Math.max(maxY, n.y + getNodeHeight(n) + 260);
+    });
+    svg.setAttribute("width", maxX);
+    svg.setAttribute("height", maxY);
+
+    // Draw dimmed edges first, lit edges on top so active paths ALWAYS sit crisp above everything!
+    const ordered = [...edges].sort((a, b) => (isEdgeLit(a) ? 1 : 0) - (isEdgeLit(b) ? 1 : 0));
+    const slotCounts = {};
+    let html = "";
+
+    ordered.forEach((edge, idx) => {
+      const fromN = nodes[edge.from];
+      const toN   = nodes[edge.to];
+      if (!fromN || !toN) return;
+
+      const y1 = getColAnchorY(fromN, edge.fromCol);
+      const y2 = getColAnchorY(toN, edge.toCol);
+      const stub = 19;
+
+      let x1, x2, dir1, dir2, pts;
+      const corridorKey = `${Math.round(fromN.x / 200)}_${Math.round(toN.x / 200)}`;
+      slotCounts[corridorKey] = (slotCounts[corridorKey] || 0) + 1;
+      const jitter = ((slotCounts[corridorKey] % 5) - 2) * 7;
+
+      if (fromN.name === toN.name) {
+        // Self-referencing FK (e.g. pm_project_submission.previous_id, pm_regulation.superseded_by)
+        x1 = fromN.x + ERD_NODE_W;
+        x2 = toN.x + ERD_NODE_W;
+        dir1 = 1; dir2 = 1;
+        const loopX = x1 + 36;
+        const y2Adj = Math.abs(y2 - y1) < 18 ? y1 - 24 : y2;
+        pts = [[x1, y1], [loopX, y1], [loopX, y2Adj], [x2, y2Adj]];
+      } else if (fromN.x > toN.x + ERD_NODE_W + 26) {
+        // Child is to the RIGHT of Parent -> exit LEFT, enter RIGHT
+        x1 = fromN.x; dir1 = -1;
+        x2 = toN.x + ERD_NODE_W; dir2 = 1;
+        const midX = Math.round((x1 + x2) / 2 + jitter);
+        pts = [[x1, y1], [midX, y1], [midX, y2], [x2, y2]];
+      } else if (toN.x > fromN.x + ERD_NODE_W + 26) {
+        // Child is to the LEFT of Parent -> exit RIGHT, enter LEFT
+        x1 = fromN.x + ERD_NODE_W; dir1 = 1;
+        x2 = toN.x; dir2 = -1;
+        const midX = Math.round((x1 + x2) / 2 + jitter);
+        pts = [[x1, y1], [midX, y1], [midX, y2], [x2, y2]];
+      } else {
+        // Vertically stacked in same column -> sleek C-bracket on RIGHT side (like orderItems -> products!)
+        x1 = fromN.x + ERD_NODE_W; dir1 = 1;
+        x2 = toN.x + ERD_NODE_W; dir2 = 1;
+        const outX = Math.max(x1, x2) + stub + 14 + Math.abs(jitter);
+        pts = [[x1, y1], [outX, y1], [outX, y2], [x2, y2]];
+      }
+
+      const pathD = buildRoundedOrthogonalPath(pts, 9);
+      const childMark  = buildCrowsFootMark(pts[0][0], pts[0][1], dir1, !edge.oneToOne);
+      const parentMark = buildCrowsFootMark(pts[pts.length - 1][0], pts[pts.length - 1][1], dir2, false);
+      const lit = isEdgeLit(edge);
+      const cardLabel = edge.oneToOne ? "1 : 1" : "N : 1";
+      const tip = `${edge.from}.${edge.fromCol} → ${edge.to}.${edge.toCol} (${cardLabel})`;
+
+      html += `<g class="erd-edge-group ${edge.isHub ? "is-hub" : ""} ${lit ? "edge-lit" : ""}" data-edge-tip="${escHtml(tip)}">
+        <path class="erd-edge-path" d="${pathD}"/>
+        <path class="erd-edge-flow" d="${pathD}"/>
+        <path class="erd-edge-mark" d="${childMark} ${parentMark}"/>
+        <path class="erd-edge-hit" d="${pathD}"/>
+      </g>`;
+    });
+
+    svg.innerHTML = html;
+
+    // Bind lightweight hover tooltips for every FK connector
+    const tipEl = document.getElementById("erdEdgeTooltip");
+    svg.querySelectorAll(".erd-edge-group").forEach(g => {
+      const hit = g.querySelector(".erd-edge-hit");
+      hit.addEventListener("pointerenter", (e) => {
+        g.classList.add("edge-hover");
+        tipEl.textContent = g.getAttribute("data-edge-tip");
+        tipEl.style.left = (e.clientX + 12) + "px";
+        tipEl.style.top  = (e.clientY - 32) + "px";
+        tipEl.classList.add("show");
+      });
+      hit.addEventListener("pointermove", (e) => {
+        tipEl.style.left = (e.clientX + 12) + "px";
+        tipEl.style.top  = (e.clientY - 32) + "px";
+      });
+      hit.addEventListener("pointerleave", () => {
+        g.classList.remove("edge-hover");
+        tipEl.classList.remove("show");
+      });
+    });
+  }
+
+  function applyErdTransform() {
+    const world = document.getElementById("erdWorld");
+    const vp = document.getElementById("erdViewport");
+    if (!world || !vp) return;
+    world.style.transform = `translate(${erdState.x.toFixed(1)}px, ${erdState.y.toFixed(1)}px) scale(${erdState.scale.toFixed(4)})`;
+    const gridGap = Math.max(10, 22 * erdState.scale);
+    vp.style.backgroundSize = `${gridGap.toFixed(1)}px ${gridGap.toFixed(1)}px`;
+    vp.style.backgroundPosition = `${(erdState.x % gridGap).toFixed(1)}px ${(erdState.y % gridGap).toFixed(1)}px`;
+    const pctEl = document.getElementById("erdZoomPct");
+    if (pctEl) pctEl.textContent = `${Math.round(erdState.scale * 100)}%`;
+  }
+
+  function wireErdViewportInteractions() {
+    if (erdState.panWired) return;
+    const vp = document.getElementById("erdViewport");
+    if (!vp) return;
+    erdState.panWired = true;
+
+    let panning = false, moved = false;
+    let startX = 0, startY = 0, origX = 0, origY = 0;
+
+    vp.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest(".erd-node, .erd-spotlight-bar, .erd-zoom-dock, .erd-legend-dock")) return;
+      panning = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      origX = erdState.x;
+      origY = erdState.y;
+      vp.classList.add("panning");
+      vp.setPointerCapture(e.pointerId);
+    });
+
+    vp.addEventListener("pointermove", (e) => {
+      if (!panning) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.hypot(dx, dy) > 4) moved = true;
+      erdState.x = origX + dx;
+      erdState.y = origY + dy;
+      applyErdTransform();
+    });
+
+    const endPan = (e) => {
+      if (!panning) return;
+      panning = false;
+      vp.classList.remove("panning");
+      try { vp.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (!moved && erdState.spotlight) {
+        clearErdSpotlight();
+      }
+    };
+    vp.addEventListener("pointerup", endPan);
+    vp.addEventListener("pointercancel", endPan);
+
+    vp.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const rect = vp.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const factor = e.deltaY < 0 ? 1.11 : 1 / 1.11;
+      const nextScale = Math.max(0.24, Math.min(1.85, erdState.scale * factor));
+      const ratio = nextScale / erdState.scale;
+      erdState.x = mx - (mx - erdState.x) * ratio;
+      erdState.y = my - (my - erdState.y) * ratio;
+      erdState.scale = nextScale;
+      applyErdTransform();
+    }, { passive: false });
+  }
+
+  function erdZoomStep(delta) {
+    playClickThock();
+    const vp = document.getElementById("erdViewport");
+    if (!vp) return;
+    const rect = vp.getBoundingClientRect();
+    const cx = (vp.clientWidth || rect.width) / 2, cy = (vp.clientHeight || rect.height) / 2;
+    const nextScale = Math.max(0.24, Math.min(1.85, erdState.scale + delta));
+    const ratio = nextScale / erdState.scale;
+    erdState.x = cx - (cx - erdState.x) * ratio;
+    erdState.y = cy - (cy - erdState.y) * ratio;
+    erdState.scale = nextScale;
+    applyErdTransform();
+  }
+
+  function erdFitTables(tableSet, maxScale = 1.05) {
+    const vp = document.getElementById("erdViewport");
+    if (!vp) return;
+    const names = tableSet && tableSet.size ? [...tableSet].filter(t => erdState.nodes[t]) : Object.keys(erdState.nodes);
+    if (!names.length) return;
+
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    names.forEach(t => {
+      const n = erdState.nodes[t];
+      const h = getNodeHeight(n);
+      minX = Math.min(minX, n.x);
+      minY = Math.min(minY, n.y);
+      maxX = Math.max(maxX, n.x + ERD_NODE_W);
+      maxY = Math.max(maxY, n.y + h);
+    });
+
+    const rect = vp.getBoundingClientRect();
+    const w = Math.max(vp.clientWidth || rect.width || 900, 400);
+    const h = Math.max(vp.clientHeight || rect.height || 620, 360);
+    const padX = 95, padTop = 92, padBot = 78;
+    const boxW = Math.max(maxX - minX, ERD_NODE_W);
+    const boxH = Math.max(maxY - minY, 180);
+    const scale = Math.max(0.26, Math.min(maxScale, (w - padX * 2) / boxW, (h - padTop - padBot) / boxH));
+
+    erdState.scale = scale;
+    erdState.x = (w - boxW * scale) / 2 - minX * scale;
+    erdState.y = padTop + ((h - padTop - padBot) - boxH * scale) / 2 - minY * scale;
+    applyErdTransform();
+  }
+
+  function erdFitAll() {
+    playClickThock();
+    erdFitTables(null, 0.85);
+  }
+
+  function erdPanToTable(tableName) {
+    const n = erdState.nodes[tableName];
+    const vp = document.getElementById("erdViewport");
+    if (!n || !vp) return;
+    playClickThock();
+    const rect = vp.getBoundingClientRect();
+    const scale = Math.max(erdState.scale, 0.92);
+    const h = getNodeHeight(n);
+    erdState.scale = Math.min(1.15, scale);
+    erdState.x = (vp.clientWidth || rect.width) / 2 - (n.x + ERD_NODE_W / 2) * erdState.scale;
+    erdState.y = (vp.clientHeight || rect.height) / 2 - (n.y + h / 2) * erdState.scale;
+    applyErdTransform();
+  }
+
+  function toggleErdHubEdges() {
+    playClickThock();
+    erdState.showHubEdges = !erdState.showHubEdges;
+    const vp = document.getElementById("erdViewport");
+    const btn = document.getElementById("erdToggleHubBtn");
+    if (vp) vp.classList.toggle("hide-hub-edges", !erdState.showHubEdges);
+    if (btn) btn.textContent = erdState.showHubEdges ? "Ẩn dây chung" : "Hiện dây chung";
+  }
+
+  function resetErdLayout() {
+    playClickThock();
+    let overflowIdx = 0;
+    Object.values(erdState.nodes).forEach(n => {
+      const def = ERD_DEFAULT_POS[n.name] || [80 + (overflowIdx % 4) * 330, 2500 + Math.floor(overflowIdx++ / 4) * 250];
+      n.x = def[0];
+      n.y = def[1];
+      const el = document.querySelector(`.erd-node[data-table="${n.name}"]`);
+      if (el) { el.style.left = n.x + "px"; el.style.top = n.y + "px"; }
+    });
+    renderErdEdges();
+    if (erdState.spotlight && erdState.spotlight.tables?.size) erdFitTables(erdState.spotlight.tables);
+    else erdFitAll();
+  }
+
+  function focusErdZone(zoneKey, btnEl) {
+    playClickThock();
+    document.querySelectorAll("#erdZonePills .erd-zone-pill").forEach(b => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    if (zoneKey === "all") {
+      clearErdSpotlight(false);
+      erdFitAll();
+      return;
+    }
+    const zoneTables = new Set(Object.values(erdState.nodes).filter(n => n.domain === zoneKey).map(n => n.name));
+    erdState.spotlight = {
+      mode: "zone",
+      tables: zoneTables,
+      primary: zoneTables,
+      label: `Phân vùng: ${ERD_DOMAIN_META[zoneKey]?.label || zoneKey}`,
+      sub: `${zoneTables.size} thực thể đang được làm sáng`
+    };
+    applyErdSpotlightVisuals();
+    erdFitTables(zoneTables, 0.95);
+  }
+
+  function focusErdEntity(tableName) {
+    if (!erdState.nodes[tableName]) return;
+    playClickThock();
+    const parents = new Set();
+    const children = new Set();
+    erdState.edges.forEach(e => {
+      if (e.from === tableName) parents.add(e.to);
+      if (e.to === tableName) children.add(e.from);
+    });
+    const litSet = new Set([tableName, ...parents, ...children]);
+    erdState.spotlight = {
+      mode: "node",
+      tables: litSet,
+      primary: new Set([tableName]),
+      label: tableName,
+      sub: `${parents.size} bảng cha · ${children.size} bảng con · ${erdState.nodes[tableName].rowCount} dòng`
+    };
+    applyErdSpotlightVisuals();
+  }
+
+  function clearErdSpotlight(resetZonePill = true) {
+    erdState.spotlight = null;
+    if (resetZonePill) {
+      document.querySelectorAll("#erdZonePills .erd-zone-pill").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-zone") === "all");
+      });
+    }
+    applyErdSpotlightVisuals();
+  }
+
+  function applyErdSpotlightVisuals() {
+    const world = document.getElementById("erdWorld");
+    const bar = document.getElementById("erdSpotlightBar");
+    if (!world || !bar) return;
+
+    const sp = erdState.spotlight;
+    const hasSp = Boolean(sp && sp.tables && sp.tables.size);
+    world.classList.toggle("erd-dimmed", hasSp);
+
+    document.querySelectorAll(".erd-node").forEach(el => {
+      const t = el.dataset.table;
+      const lit = hasSp && sp.tables.has(t);
+      const pri = hasSp && sp.primary && sp.primary.has(t);
+      el.classList.toggle("is-lit", lit);
+      el.classList.toggle("is-primary", pri);
+      el.classList.toggle("is-dim", hasSp && !lit);
+    });
+
+    renderErdEdges();
+
+    if (!hasSp) {
+      bar.classList.remove("show");
+      bar.innerHTML = "";
+      return;
+    }
+
+    const litList = [...sp.tables];
+    const litEdgeCount = erdState.edges.filter(e => isEdgeLit(e)).length;
+    const chipsHtml = litList.slice(0, 8).map(t => `<button type="button" class="erd-spot-chip" onclick="erdPanToTable('${escHtml(t)}')">${escHtml(t)}</button>`).join("")
+      + (litList.length > 8 ? `<span style="font-size:11px;color:var(--muted);font-weight:700;">+${litList.length - 8} bảng</span>` : "");
+
+    if (sp.mode === "popup") {
+      bar.innerHTML = `
+        <span class="badge ${sp.hasTrigger ? "b-info" : "b-ok"}">${sp.hasTrigger ? "TRIGGER · ERD" : "THAO TÁC DB · ERD"}</span>
+        <strong style="color:var(--text);">${escHtml(sp.label)}</strong>
+        <span style="color:var(--muted);">${litList.length} bảng sáng · ${litEdgeCount} kết nối FK</span>
+        <div style="display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center;">${chipsHtml}</div>
+        <button type="button" class="clicky-btn secondary sm" onclick="erdFitTables(erdState.spotlight.tables, 1.05)">Căn giữa nhóm sáng</button>
+        <button type="button" class="clicky-btn secondary sm" onclick="clearErdSpotlight(); erdFitAll();">Hiện tất cả</button>
+      `;
+    } else if (sp.mode === "sql") {
+      bar.innerHTML = `
+        <span class="badge ${sp.isError ? "b-danger" : "b-ok"}">${sp.isError ? "TRIGGER / RÀNG BUỘC" : "TRUY VẤN SQL"}</span>
+        <strong style="color:var(--text);">${escHtml(sp.label)}</strong>
+        <span style="color:var(--muted);">${litList.length} bảng sáng · ${litEdgeCount} kết nối FK</span>
+        <div style="display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center;">${chipsHtml}</div>
+        ${erdState.inPopup
+          ? `<button type="button" class="clicky-btn secondary sm" onclick="erdFitTables(erdState.spotlight.tables, 1.05)">Căn giữa</button>`
+          : `<button type="button" class="clicky-btn secondary sm" onclick="switchSqlSubtab('editor')">Quay lại SQL</button>`}
+        <button type="button" class="clicky-btn secondary sm" onclick="clearErdSpotlight(); erdFitAll();">Hiện tất cả</button>
+      `;
+    } else if (sp.mode === "node") {
+      const targetTbl = [...sp.primary][0];
+      const selectClick = erdState.inPopup
+        ? `closeErdPopupModal(); closeDiffModal(); runPreset('SELECT * FROM ${escHtml(targetTbl)} LIMIT 50;')`
+        : `runPreset('SELECT * FROM ${escHtml(targetTbl)} LIMIT 50;')`;
+      bar.innerHTML = `
+        <span class="badge b-info">THỰC THỂ</span>
+        <strong style="font-family:Consolas,monospace;">${escHtml(targetTbl)}</strong>
+        <span style="color:var(--muted);">${escHtml(sp.sub)}</span>
+        <button type="button" class="clicky-btn primary sm" data-sql-nav="true" onclick="${selectClick}">Xem dữ liệu SELECT</button>
+        <button type="button" class="clicky-btn secondary sm" onclick="toggleErdNodeExpand('${escHtml(targetTbl)}')">Mở / thu cột</button>
+        <button type="button" class="clicky-btn secondary sm" onclick="clearErdSpotlight()">Bỏ chọn</button>
+      `;
+    } else {
+      bar.innerHTML = `
+        <span class="badge b-info">LỌC BẢNG TRẮNG</span>
+        <strong>${escHtml(sp.label)}</strong>
+        <span style="color:var(--muted);">${escHtml(sp.sub)}</span>
+        <button type="button" class="clicky-btn secondary sm" onclick="clearErdSpotlight(); erdFitAll();">Hiện tất cả</button>
+      `;
+    }
+    bar.classList.add("show");
+  }
+
+  function onErdSearchInput() {
+    const q = (document.getElementById("erdSearchInput")?.value || "").trim().toLowerCase();
+    if (!q) {
+      if (erdState.spotlight && erdState.spotlight.mode === "search") clearErdSpotlight();
+      return;
+    }
+    const hits = new Set(Object.keys(erdState.nodes).filter(n => n.toLowerCase().includes(q)));
+    if (!hits.size) return;
+    erdState.spotlight = {
+      mode: "search",
+      tables: hits,
+      primary: hits,
+      label: `Tìm kiếm: "${q}"`,
+      sub: `${hits.size} bảng khớp`
+    };
+    applyErdSpotlightVisuals();
+  }
+
+  function focusFirstErdSearchMatch() {
+    const q = (document.getElementById("erdSearchInput")?.value || "").trim().toLowerCase();
+    if (!q) return;
+    const hit = Object.keys(erdState.nodes).find(n => n.toLowerCase().includes(q));
+    if (hit) {
+      focusErdEntity(hit);
+      erdFitTables(erdState.spotlight.tables, 1.0);
+    }
+  }
+
+  function updateSqlErdBarButton(analysis) {
+    const btn = document.getElementById("btnSqlErdBar");
+    const lbl = document.getElementById("btnSqlErdBarLabel");
+    if (!btn || !lbl) return;
+    if (analysis && analysis.tables && analysis.tables.size) {
+      lbl.textContent = `Xem ERD kết nối (${analysis.tables.size} bảng)`;
+    } else {
+      lbl.textContent = "Xem ERD câu lệnh này";
+    }
+  }
+
+  function openCurrentOrLastSqlInErd() {
+    if (!erdState.built) rebuildErdFromSqlite();
+    if (!lastSqlErdAnalysis || !lastSqlErdAnalysis.tables || !lastSqlErdAnalysis.tables.size) {
+      const sql = document.getElementById("sqlEditor")?.value || "";
+      lastSqlErdAnalysis = analyzeSqlForErd(sql, "");
+    }
+    if (lastSqlErdAnalysis && lastSqlErdAnalysis.tables && lastSqlErdAnalysis.tables.size) {
+      openLastSqlInErd();
+    } else {
+      switchSqlSubtab("erd");
+    }
+  }
+
+  // ---- SQL-TO-ERD ENTITY ANALYZER (WITH RECURSIVE VIEW & TRIGGER EXPANSION) ----
+  function analyzeSqlForErd(sql, errMsg = "") {
+    if (!erdState.built) rebuildErdFromSqlite();
+    const allTables = Object.keys(erdState.nodes);
+    const allViews = Object.keys(erdState.viewSqlMap);
+    const tables = new Set();
+    const viewsUsed = new Set();
+
+    // Strip SQL comments and single-quoted string literals so text inside strings won't false-match
+    const clean = String(sql || "")
+      .replace(/--[^\n]*/g, " ")
+      .replace(/\/\*[\s\S]*?\*\//g, " ")
+      .replace(/'(?:''|[^'])*'/g, "''");
+
+    const scanText = (txt, depth = 0) => {
+      if (depth > 4 || !txt) return;
+      allTables.forEach(t => {
+        if (new RegExp(`\\b${t}\\b`, "i").test(txt)) tables.add(t);
+      });
+      allViews.forEach(v => {
+        if (new RegExp(`\\b${v}\\b`, "i").test(txt)) {
+          viewsUsed.add(v);
+          scanText(erdState.viewSqlMap[v], depth + 1);
+        }
+      });
+    };
+    scanText(clean, 0);
+
+    // If write query succeeded OR blocked by Trigger, also expand tables referenced by matching Triggers!
+    const isWrite = /\b(insert|update|delete|replace)\b/i.test(clean);
+    if (isWrite || errMsg) {
+      const brMatch = String(errMsg || "").match(/BR-[A-Z0-9-]+/i);
+      const brCode = brMatch ? brMatch[0].toUpperCase() : "";
+      (erdState.triggerList || []).forEach(trg => {
+        if (!tables.has(trg.tbl_name)) return;
+        const trgSql = trg.sql || "";
+        if (errMsg) {
+          if (brCode && trgSql.toUpperCase().includes(brCode)) scanText(trgSql, 1);
+        } else if (/AFTER\s+(INSERT|UPDATE|DELETE)/i.test(trgSql)) {
+          scanText(trgSql, 1);
+        }
+      });
+    }
+
+    // Build concise human-readable label
+    let label = "";
+    if (viewsUsed.size) {
+      label = [...viewsUsed].join(", ");
+    } else if (errMsg) {
+      const m = String(errMsg).match(/BR-[A-Z0-9-]+/i);
+      label = m ? `Trigger ${m[0]} (${[...tables].slice(0, 2).join(", ")})` : `Ràng buộc trên ${[...tables].slice(0, 2).join(", ")}`;
+    } else {
+      const head = clean.trim().replace(/\s+/g, " ");
+      label = head.length > 48 ? head.slice(0, 48) + "…" : head;
+    }
+
+    return { tables, views: viewsUsed, label, isError: Boolean(errMsg), sql };
+  }
+
+  function buildSqlErdBtnHtml(analysis) {
+    if (!analysis || !analysis.tables || !analysis.tables.size) return "";
+    const n = analysis.tables.size;
+    return `<button type="button" class="erd-jump-btn" id="btnSqlToErd" onclick="openLastSqlInErd()" title="Mở Whiteboard ERD và làm sáng ${n} bảng kết nối trong lệnh SQL này">
+      <svg class="ico ico-sm" viewBox="0 0 24 24"><rect x="2" y="3" width="8" height="7" rx="1.5"/><rect x="14" y="3" width="8" height="7" rx="1.5"/><rect x="8" y="14" width="8" height="7" rx="1.5"/><path d="M10 6.5h4M18 10v2a2 2 0 0 1-2 2h-1M6 10v2a2 2 0 0 0 2 2h1"/></svg>
+      Xem ERD kết nối (${n} bảng)
+    </button>`;
+  }
+
+  function openLastSqlInErd() {
+    if (!lastSqlErdAnalysis || !lastSqlErdAnalysis.tables.size) return;
+    playClickThock();
+    if (!erdState.built && sqliteDb) rebuildErdFromSqlite();
+    if (isErdPopupOpen()) closeErdPopupModal();
+    erdState.spotlight = {
+      mode: "sql",
+      tables: new Set(lastSqlErdAnalysis.tables),
+      primary: new Set(lastSqlErdAnalysis.tables),
+      label: lastSqlErdAnalysis.label,
+      isError: lastSqlErdAnalysis.isError,
+      sql: lastSqlErdAnalysis.sql
+    };
+    switchSqlSubtab("erd");
+    applyErdSpotlightVisuals();
+    requestAnimationFrame(() => erdFitTables(erdState.spotlight.tables, 1.0));
+  }
+
+  // ---- POP-UP ERD SPOTLIGHT FOR BEFORE/AFTER DIFF MODALS ----
+  function isErdPopupOpen() {
+    const modal = document.getElementById("erdPopupModal");
+    return Boolean(modal && modal.classList.contains("open"));
+  }
+
+  function buildConnectedErdSubgraph(cfg) {
+    if (!erdState.built) {
+      if (sqliteDb) rebuildErdFromSqlite();
+      else rebuildErdFromFallback();
+    }
+    const base = analyzeSqlForErd(cfg?.sql || "", "");
+    const primary = new Set();
+    if (cfg?.tableName && erdState.nodes[cfg.tableName]) primary.add(cfg.tableName);
+    if (cfg?.extraTableName && erdState.nodes[cfg.extraTableName]) primary.add(cfg.extraTableName);
+
+    const lit = new Set([...primary, ...base.tables]);
+    if (cfg?.triggerNote) {
+      Object.keys(erdState.nodes).forEach(t => {
+        if (new RegExp(`\\b${t}\\b`, "i").test(cfg.triggerNote)) lit.add(t);
+      });
+    }
+    if (!primary.size) lit.forEach(t => primary.add(t));
+
+    // Case 1: Single-table write (e.g. UPDATE pm_project_submission / pm_procurement_package)
+    // Expand direct non-hub FK neighbors so the user immediately sees the live Crow's-Foot connections!
+    if (lit.size === 1) {
+      const only = [...lit][0];
+      erdState.edges.forEach(e => {
+        if (e.from === only && !ERD_HUB_TABLES.has(e.to)) lit.add(e.to);
+        if (e.to === only && !ERD_HUB_TABLES.has(e.from)) lit.add(e.from);
+      });
+    }
+
+    // Case 2: Multiple lit tables with disconnected components -> add 1-hop bridge table (prefer non-hub, e.g. pm_project)
+    if (lit.size >= 2) {
+      const adj = {};
+      erdState.edges.forEach(e => {
+        if (!adj[e.from]) adj[e.from] = new Set();
+        if (!adj[e.to]) adj[e.to] = new Set();
+        adj[e.from].add(e.to);
+        adj[e.to].add(e.from);
+      });
+      const getComponents = (nodeSet) => {
+        const visited = new Set();
+        const comps = [];
+        nodeSet.forEach(start => {
+          if (visited.has(start)) return;
+          const comp = new Set([start]);
+          const q = [start];
+          visited.add(start);
+          while (q.length) {
+            const cur = q.shift();
+            (adj[cur] || []).forEach(nb => {
+              if (nodeSet.has(nb) && !visited.has(nb)) {
+                visited.add(nb);
+                comp.add(nb);
+                q.push(nb);
+              }
+            });
+          }
+          comps.push(comp);
+        });
+        return comps;
+      };
+
+      for (let step = 0; step < 3; step++) {
+        const comps = getComponents(lit);
+        if (comps.length <= 1) break;
+        let bestBridge = null;
+        let bestScore = -1;
+        Object.keys(erdState.nodes).forEach(cand => {
+          if (lit.has(cand)) return;
+          const nbs = adj[cand] || new Set();
+          let touched = 0;
+          comps.forEach(c => {
+            for (const x of c) { if (nbs.has(x)) { touched++; break; } }
+          });
+          if (touched >= 2) {
+            const score = touched * 10 + (ERD_HUB_TABLES.has(cand) ? 0 : 5) + (cand === "pm_project" ? 3 : 0);
+            if (score > bestScore) { bestScore = score; bestBridge = cand; }
+          }
+        });
+        if (!bestBridge) break;
+        lit.add(bestBridge);
+      }
+    }
+
+    return { tables: lit, primary };
+  }
+
+  function wireDiffModalErdButton(cfg) {
+    const btn = document.getElementById("diffErdBtn");
+    const lbl = document.getElementById("diffErdBtnLabel");
+    if (!btn || !lbl) return;
+    const sub = buildConnectedErdSubgraph(cfg);
+    if (!sub.tables.size) {
+      btn.style.display = "none";
+      return;
+    }
+    btn.style.display = "";
+    lbl.textContent = `Xem ERD kết nối (${sub.tables.size} bảng)`;
+    btn.onclick = () => openErdPopupForDiff(cfg, sub);
+  }
+
+  function openErdPopupForDiff(cfg, prebuiltSub = null) {
+    playClickThock();
+    if (!erdState.built) {
+      if (sqliteDb) rebuildErdFromSqlite();
+      else rebuildErdFromFallback();
+    }
+    const sub = prebuiltSub || buildConnectedErdSubgraph(cfg);
+    const mountBox = document.getElementById("erdMountBox");
+    const popupHost = document.getElementById("erdPopupHost");
+    const modal = document.getElementById("erdPopupModal");
+    if (!mountBox || !popupHost || !modal) return;
+
+    popupHost.appendChild(mountBox);
+    erdState.inPopup = true;
+
+    const titleEl = document.getElementById("erdPopupTitle");
+    if (titleEl) {
+      titleEl.innerHTML = `
+        <svg class="ico ico-bold" viewBox="0 0 24 24"><rect x="2" y="3" width="8" height="7" rx="1.5"/><rect x="14" y="3" width="8" height="7" rx="1.5"/><rect x="8" y="14" width="8" height="7" rx="1.5"/><path d="M10 6.5h4M18 10v2a2 2 0 0 1-2 2h-1M6 10v2a2 2 0 0 0 2 2h1"/></svg>
+        Sơ đồ ERD kết nối · ${escHtml(cfg?.label || "Thao tác Database")}
+      `;
+    }
+
+    erdState.spotlight = {
+      mode: "popup",
+      tables: new Set(sub.tables),
+      primary: new Set(sub.primary),
+      label: cfg?.label || "Thao tác Database",
+      hasTrigger: Boolean(cfg?.triggerNote),
+      sql: cfg?.sql || ""
+    };
+
+    modal.classList.add("open");
+    wireErdViewportInteractions();
+    applyErdSpotlightVisuals();
+
+    requestAnimationFrame(() => {
+      renderErdEdges();
+      erdFitTables(erdState.spotlight.tables, 1.05);
+    });
+  }
+
+  function closeErdPopupModal() {
+    const modal = document.getElementById("erdPopupModal");
+    if (modal) modal.classList.remove("open");
+    const mountBox = document.getElementById("erdMountBox");
+    const inlineHost = document.getElementById("erdInlineHost");
+    if (mountBox && inlineHost && mountBox.parentElement !== inlineHost) {
+      inlineHost.appendChild(mountBox);
+    }
+    erdState.inPopup = false;
+    const tipEl = document.getElementById("erdEdgeTooltip");
+    if (tipEl) tipEl.classList.remove("show");
+
+    const sqlErdTab = document.getElementById("sqlTabErd");
+    if (sqlErdTab && sqlErdTab.classList.contains("active")) {
+      requestAnimationFrame(() => {
+        applyErdSpotlightVisuals();
+        if (erdState.spotlight && erdState.spotlight.tables?.size) {
+          erdFitTables(erdState.spotlight.tables, 1.0);
+        } else {
+          erdFitAll();
+        }
+      });
+    }
+  }
+
+  function popoutErdPopupToSqlTab() {
+    playClickThock();
+    const keepSpotlight = erdState.spotlight ? {
+      ...erdState.spotlight,
+      mode: "sql",
+      tables: new Set(erdState.spotlight.tables),
+      primary: new Set(erdState.spotlight.primary)
+    } : null;
+    closeErdPopupModal();
+    closeDiffModal();
+    if (typeof closeDossierModal === "function") closeDossierModal();
+    if (keepSpotlight) erdState.spotlight = keepSpotlight;
+    switchView("sql");
+    switchSqlSubtab("erd");
+    applyErdSpotlightVisuals();
+    if (keepSpotlight && keepSpotlight.tables.size) {
+      requestAnimationFrame(() => erdFitTables(keepSpotlight.tables, 1.0));
+    }
+  }
+
+  function renderTableResult(columns, values, ms, note, erdAnalysis = null) {
     lastQueryResult = { columns, values };
+    updateSqlErdBarButton(erdAnalysis);
     document.getElementById("execTime").textContent = `${values.length} dòng · ${ms} ms`;
-    document.getElementById("sqlBanner").innerHTML = `<div class="result-banner ok">Trả về ${values.length} dòng trong ${ms} ms${note ? " (" + note + ")" : ""}.</div>`;
+    const erdBtn = buildSqlErdBtnHtml(erdAnalysis);
+    document.getElementById("sqlBanner").innerHTML = `<div class="result-banner ok"><span class="result-banner-msg">Trả về ${values.length} dòng trong ${ms} ms${note ? " (" + note + ")" : ""}.</span>${erdBtn}</div>`;
     document.getElementById("tblSqlResult").innerHTML = `
       <thead><tr>${columns.map(c => `<th>${escHtml(c)}</th>`).join("")}</tr></thead>
       <tbody>${values.map(r => `<tr>${r.map(v => `<td>${v === null ? '<em style="opacity:.6">NULL</em>' : escHtml(v)}</td>`).join("")}</tr>`).join("")}</tbody>
@@ -10068,7 +12070,8 @@
     const cols = rows.length ? Object.keys(rows[0]).filter(k => !k.startsWith("_")) : ["Thông báo"];
     const vals = rows.length ? rows.map(r => cols.map(c => r[c])) : [["Không có dữ liệu"]];
     playChime();
-    renderTableResult(cols, vals, "0.2", "chế độ xem trước — nạp file .db để chạy toàn bộ 46 bảng & 21 Trigger");
+    lastSqlErdAnalysis = analyzeSqlForErd(sql, "");
+    renderTableResult(cols, vals, "0.2", "chế độ xem trước — nạp file .db để chạy toàn bộ 47 bảng & 25 Trigger", lastSqlErdAnalysis);
     return true;
   }
 
@@ -10076,20 +12079,25 @@
     document.getElementById("sqlBanner").innerHTML = "";
     document.getElementById("tblSqlResult").innerHTML = "";
     lastQueryResult = null;
+    lastSqlErdAnalysis = null;
     const sql = document.getElementById("sqlEditor").value;
     const strippedSql = sql.replace(/--[^\n]*/g, "").replace(/\/\*[\s\S]*?\*\//g, "");
 
     if (currentRole === "audit" && (/\b(insert|update|delete|replace|drop|alter|create|attach|detach|vacuum)\b/i.test(strippedSql) || /\bpragma\s+\w+\s*=/i.test(strippedSql))) {
       playErrorKnock();
       document.getElementById("execTime").textContent = "Khóa chỉ đọc";
-      document.getElementById("sqlBanner").innerHTML = `<div class="result-banner err">Chế độ Kiểm toán (Chỉ đọc): Đã khóa lệnh ghi dữ liệu. Chỉ cho phép câu lệnh <code>SELECT</code> / <code>PRAGMA</code> tra cứu hoặc bấm <strong>Chạy 13 kịch bản kiểm thử Trigger</strong> (an toàn vì dùng SAVEPOINT ROLLBACK).</div>`;
+      lastSqlErdAnalysis = analyzeSqlForErd(sql, "audit");
+      updateSqlErdBarButton(lastSqlErdAnalysis);
+      document.getElementById("sqlBanner").innerHTML = `<div class="result-banner err"><span class="result-banner-msg">Chế độ Kiểm toán (Chỉ đọc): Đã khóa lệnh ghi dữ liệu. Chỉ cho phép câu lệnh <code>SELECT</code> / <code>PRAGMA</code> tra cứu hoặc bấm <strong>Chạy 13 kịch bản kiểm thử Trigger</strong> (an toàn vì dùng SAVEPOINT ROLLBACK).</span>${buildSqlErdBtnHtml(lastSqlErdAnalysis)}</div>`;
       return;
     }
 
     if (!sqliteDb) {
       if (tryOfflinePreview(sql)) return;
       playErrorKnock();
-      document.getElementById("sqlBanner").innerHTML = `<div class="result-banner err">Chưa nạp file .db thật. Hãy bấm "Nạp file .db" ở góc trên phải để chạy truy vấn trực tiếp trên 46 bảng và kiểm thử 21 Trigger.</div>`;
+      lastSqlErdAnalysis = analyzeSqlForErd(sql, "");
+      updateSqlErdBarButton(lastSqlErdAnalysis);
+      document.getElementById("sqlBanner").innerHTML = `<div class="result-banner err"><span class="result-banner-msg">Chưa nạp file .db thật. Hãy bấm "Nạp .db" ở góc trên phải để chạy truy vấn trực tiếp trên 47 bảng và kiểm thử 25 Trigger (bạn vẫn có thể xem ERD kết nối ngay bên cạnh).</span>${buildSqlErdBtnHtml(lastSqlErdAnalysis)}</div>`;
       return;
     }
 
@@ -10100,21 +12108,25 @@
       const ms = (performance.now() - t0).toFixed(1);
       playChime();
       // If user ran INSERT/UPDATE/DELETE directly in SQL Workbench, sync dashboard automatically!
-      if (/^\s*(insert|update|delete|replace)\b/i.test(sql)) {
+      if (/^\s*(insert|update|delete|replace)\b/i.test(strippedSql)) {
         refreshAppDataFromSqlite();
         markDbModified(true);
       }
+      lastSqlErdAnalysis = analyzeSqlForErd(sql, "");
+      updateSqlErdBarButton(lastSqlErdAnalysis);
       if (!res.length) {
         document.getElementById("execTime").textContent = `${ms} ms`;
-        document.getElementById("sqlBanner").innerHTML = `<div class="result-banner ok">Thực thi thành công (${ms} ms, đã tự động đồng bộ lại Dashboard).</div>`;
+        document.getElementById("sqlBanner").innerHTML = `<div class="result-banner ok"><span class="result-banner-msg">Thực thi thành công (${ms} ms, đã tự động đồng bộ lại Dashboard).</span>${buildSqlErdBtnHtml(lastSqlErdAnalysis)}</div>`;
         return;
       }
       const { columns, values } = res[res.length - 1];
-      renderTableResult(columns, values, ms, "SQLite trực tiếp");
+      renderTableResult(columns, values, ms, "SQLite trực tiếp", lastSqlErdAnalysis);
     } catch (e) {
       playErrorKnock();
       document.getElementById("execTime").textContent = "Đã chặn lỗi";
-      document.getElementById("sqlBanner").innerHTML = `<div class="result-banner err">SQLite chặn đúng ràng buộc: ${escHtml(e.message)}</div>`;
+      lastSqlErdAnalysis = analyzeSqlForErd(sql, e.message);
+      updateSqlErdBarButton(lastSqlErdAnalysis);
+      document.getElementById("sqlBanner").innerHTML = `<div class="result-banner err"><span class="result-banner-msg">SQLite chặn đúng ràng buộc: ${escHtml(e.message)}</span>${buildSqlErdBtnHtml(lastSqlErdAnalysis)}</div>`;
     }
   }
 
@@ -10202,6 +12214,7 @@
   renderChartsAndTables();
   selectBuilding("DA-2026-004", false);
   selectStage("P1", document.querySelector(".flow-node"));
+  rebuildErdFromFallback();
   autoLoadHostedDb();
 </script>
 </body>
